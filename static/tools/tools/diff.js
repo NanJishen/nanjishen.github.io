@@ -1,4 +1,4 @@
-/* 极限工具 · 文本对比  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css */
+/* 极限工具 · 文本对比  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
 (window.TOOLS??={}).diff=(()=>{
 /* ---------- Diff ---------- */
 function diff(r){

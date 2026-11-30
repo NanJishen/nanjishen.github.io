@@ -335,7 +335,7 @@ window.APP_DATA = {
       { name: "Team Red Miner", desc: "挖矿", detail: "[NiceHash](https://www.nicehash.com)、[unmineable](https://www.unmineable.com)", links: [{ href: "https://github.com/todxx/teamredminer", emoji: "🖥️" }, { href: "https://github.com/Lolliedieb/lolMiner-releases", emoji: "💽" }, { href: "https://ethermine.org", emoji: "⚓" }, { href: "https://youtube.com/watch?v=_zwn9zDUclw", emoji: "📄" }] },
       { name: "Telegram", desc: "私密即时通讯", links: [{ href: "https://telegram.org", emoji: "⭐" }, { href: "https://github.com/iyear/tdl", emoji: "⚓" }] },
       { name: "Terminal Trove", desc: "命令行软件合集", links: [{ href: "https://terminaltrove.com", emoji: "✨" }] },
-      { name: "Text Grab", desc: "OCR识别", links: [{ href: "https://github.com/TheJoeFin/Text-Grab", emoji: "🖥️" }, { href: "https://github.com/tcita/HushSnap", emoji: "🖥️" }] },
+      { name: "Text Grab", desc: "OCR识别", links: [{ href: "https://github.com/TheJoeFin/Text-Grab", emoji: "🖥️" }, { href: "https://github.com/tcita/HushSnap", emoji: "🖥️" }, { href: "https://github.com/Loecedas/SnapFind", emoji: "🪟" }] },
       { name: "Textify", desc: "复制软件文本", links: [{ href: "https://ramensoftware.com/textify", emoji: "🖥️" }] },
       { name: "Thunar", desc: "文件管理器", links: [{ href: "https://docs.xfce.org/xfce/thunar/start", emoji: "🐧" }] },
       { name: "Thunderbird（雷鸟）", desc: "邮件客户端", links: [{ href: "https://thunderbird.net", emoji: "⭐" }, { href: "https://github.com/Foundry376/Mailspring", emoji: "💽" }, { href: "https://gitlab.gnome.org/GNOME/geary", emoji: "💽" }] },

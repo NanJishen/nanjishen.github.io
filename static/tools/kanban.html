@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#04060c" id="meta-theme">
-<script>try{var s=JSON.parse(localStorage.getItem("kanban_settings_v1"));if(s&&/^(aura|gruvbox)$/.test(s.theme))document.documentElement.dataset.theme=s.theme}catch(e){}</script>
+<script>try{var s=JSON.parse(localStorage.getItem("kanban_settings_v1"));if(s&&/^(gruvbox|game)$/.test(s.theme))document.documentElement.dataset.theme=s.theme;document.documentElement.dataset.corners=(s&&typeof s.corners==="boolean"?s.corners:!(s&&s.theme==="gruvbox"))?"on":"off"}catch(e){}</script>
 <link rel="icon" href="/favicon.ico">
 <title>极限看板</title>
 <style>
@@ -42,32 +42,48 @@
   --tok-kw: #c08bff; --tok-cmd: #7cc4ff; --tok-opt: #ff9ec4; --tok-key: #27e8ff; --tok-lit: #c08bff; --tok-punc: #7d97ad;
 }
 
-/* Aura：深紫底 + 紫色主色 + 薄荷绿 */
-:root[data-theme="aura"], [data-theme-scope="aura"] {
-  --bg: #15141b; --bg-rgb: 21, 20, 27;
-  --nav-rgb: 21, 20, 27; --pop-rgb: 27, 26, 36; --panel-rgb: 33, 32, 46; --panel2-rgb: 42, 41, 58;
-  --text: #edecee; --muted: #918fa3; --hi: #fff;
-  --acc: #a277ff; --acc-rgb: 162, 119, 255;
-  --vio: #61ffca; --vio-rgb: 97, 255, 202;
-  --green: #61ffca; --green-rgb: 97, 255, 202;
-  --amber: #ffca85; --amber-rgb: 255, 202, 133;
-  --red: #ff6767;
-  --tok-base: #edecee; --tok-fence: #6d6d6d; --tok-com: #7b7990; --tok-str: #61ffca; --tok-num: #ffca85; --tok-var: #82e2ff;
-  --tok-kw: #f694ff; --tok-cmd: #a277ff; --tok-opt: #ffca85; --tok-key: #82e2ff; --tok-lit: #f694ff; --tok-punc: #8f8da1;
+/* Gruvbox：取自极限搜索页（index.html）的配色 —— 纯黑底 + 琥珀金主色 + 暖米色文字；这个主题默认不显示便签等面板左上 / 右下的角标（可在主题设置里开关，见 data-corners） */
+:root[data-theme="gruvbox"], [data-theme-scope="gruvbox"] {
+  --bg: #000; --bg-rgb: 0, 0, 0;
+  --nav-rgb: 8, 7, 5; --pop-rgb: 14, 12, 10; --panel-rgb: 14, 12, 10; --panel2-rgb: 26, 22, 16;
+  --text: #cdc5b3; --muted: #7c7566; --hi: #f3ead9;
+  --acc: #e8b45a; --acc-rgb: 232, 180, 90;
+  --vio: #d4af37; --vio-rgb: 212, 175, 55;
+  --green: #a8c66c; --green-rgb: 168, 198, 108;
+  --amber: #ffd479; --amber-rgb: 255, 212, 121;
+  --red: #e5604d;
+  --tok-base: #cdc5b3; --tok-fence: #7c7566; --tok-com: #7c7566; --tok-str: #a8c66c; --tok-num: #ffd479; --tok-var: #e8b45a;
+  --tok-kw: #c9794a; --tok-cmd: #f0b060; --tok-opt: #ffd479; --tok-key: #e8b45a; --tok-lit: #c9794a; --tok-punc: #8a8272;
 }
 
-/* Gruvbox：深色硬对比，黄色主色 */
-:root[data-theme="gruvbox"], [data-theme-scope="gruvbox"] {
-  --bg: #1d2021; --bg-rgb: 29, 32, 33;
-  --nav-rgb: 29, 32, 33; --pop-rgb: 40, 40, 40; --panel-rgb: 50, 48, 47; --panel2-rgb: 60, 56, 54;
-  --text: #ebdbb2; --muted: #a89984; --hi: #fbf1c7;
-  --acc: #fabd2f; --acc-rgb: 250, 189, 47;
-  --vio: #d3869b; --vio-rgb: 211, 134, 155;
-  --green: #b8bb26; --green-rgb: 184, 187, 38;
-  --amber: #fe8019; --amber-rgb: 254, 128, 25;
-  --red: #fb4934;
-  --tok-base: #ebdbb2; --tok-fence: #928374; --tok-com: #928374; --tok-str: #b8bb26; --tok-num: #d3869b; --tok-var: #83a598;
-  --tok-kw: #fb4934; --tok-cmd: #8ec07c; --tok-opt: #fe8019; --tok-key: #83a598; --tok-lit: #d3869b; --tok-punc: #a89984;
+:root[data-corners="off"] :is(.note, .timer, .pick-pop)::before, :root[data-corners="off"] :is(.note, .timer, .pick-pop)::after,
+:root[data-corners="off"] .days::before { display: none; }
+
+/* Game：街机 HUD —— 深靛蓝底 + 金币黄主色 + 粉红 / 青 / 绿点缀 + 描黑边的像素硬阴影 + 像素网格与扫描线 */
+:root[data-theme="game"], [data-theme-scope="game"] {
+  --bg: #12102b; --bg-rgb: 18, 16, 43;
+  --nav-rgb: 12, 10, 32; --pop-rgb: 24, 21, 58; --panel-rgb: 29, 26, 69; --panel2-rgb: 42, 37, 99;
+  --text: #f0f0ff; --muted: #8f8bc4; --hi: #fff;
+  --acc: #ffd84a; --acc-rgb: 255, 216, 74;
+  --vio: #ff4d8d; --vio-rgb: 255, 77, 141;
+  --green: #5dff7a; --green-rgb: 93, 255, 122;
+  --amber: #ff9f2e; --amber-rgb: 255, 159, 46;
+  --red: #ff4d4d;
+  --line: #5a52b0; --line-strong: #ffd84a;
+  --glow: 0 0 0 2px #000, 4px 4px 0 2px #000;
+  --glow-focus: 0 0 0 2px #000, 0 0 0 4px var(--acc), 6px 6px 0 4px #000;
+  --glow-drag: 0 0 0 2px #000, 0 0 0 4px var(--acc), 10px 10px 0 4px #000;
+  --tok-base: #f0f0ff; --tok-fence: #8f8bc4; --tok-com: #8f8bc4; --tok-str: #5dff7a; --tok-num: #ffd84a; --tok-var: #4dd2ff;
+  --tok-kw: #ff4d8d; --tok-cmd: #4dd2ff; --tok-opt: #ff9f2e; --tok-key: #4dd2ff; --tok-lit: #c792ff; --tok-punc: #a9a5d9;
+}
+:root[data-theme="game"] ::selection, :root[data-theme="game"] .content::selection, :root[data-theme="game"] .content *::selection { background: var(--acc); color: #12102b; text-shadow: none; }
+:root[data-theme="game"] :is(.note, .timer, .pick-pop)::before, :root[data-theme="game"] :is(.note, .timer, .pick-pop)::after,
+:root[data-theme="game"] .days::before { filter: none; }
+:root[data-theme="game"] body::before {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .2) 0 2px, transparent 2px 4px),
+    linear-gradient(rgba(var(--acc-rgb), .05) 2px, transparent 2px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(var(--acc-rgb), .05) 2px, transparent 2px) 0 0 / 32px 32px;
 }
 
 * { box-sizing: border-box; }
@@ -142,7 +158,6 @@ nav {
   padding: 0 16px;
   background: rgba(var(--nav-rgb), .82);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
   z-index: 10000;
   font: 13px var(--mono);
 }
@@ -164,19 +179,19 @@ nav {
 /* 下拉菜单 */
 .menu {
   position: fixed;
-  top: calc(var(--nav-h) + 4px);
-  left: 12px;
+  inset: calc(var(--nav-h) + 4px) auto auto 12px; /* 盖掉 popover 默认的 inset:0 居中；具体位置由脚本写 top / left */
+  margin: 0;
   min-width: 172px;
   max-width: min(320px, 92vw);
   padding: 6px;
+  overflow: visible;
+  color: var(--text);
   background: rgba(var(--pop-rgb), var(--note-alpha));
   border: 1px solid var(--line);
   box-shadow: var(--glow);
   backdrop-filter: blur(12px);
-  z-index: 10003;
-  animation: menu-in .16s ease-out;
+  animation: menu-in .16s ease-out; /* popover：进入浏览器顶层，不用 z-index */
 }
-.menu[hidden] { display: none; }
 .menu button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu .empty { max-width: 230px; padding: 10px 12px; color: var(--muted); font: 12px/1.6 var(--mono); }
 .stash-btn { position: relative; }
@@ -221,17 +236,18 @@ nav {
 #marks-menu .mk-grid button svg { width: 18px; height: 18px; }
 #marks-menu .swatch, #marks-menu .swatch:hover, #marks-menu .swatch:focus-visible { background: linear-gradient(var(--c), var(--c)) center / 18px 18px no-repeat; } /* 格子和工具按钮一样大，色块与图标等大 */
 #marks-menu .swatch[aria-pressed="true"] { border-color: var(--acc); }
-#mark-size { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 18px; margin: 10px 0; padding: 0; background: transparent; cursor: var(--cur-pointer); }
+#mark-size { appearance: none; display: block; width: 100%; height: 18px; margin: 10px 0; padding: 0; background: transparent; cursor: var(--cur-pointer); }
 #mark-size:focus-visible { outline: 0; }
 #mark-size::-webkit-slider-runnable-track { height: 10px; background: rgba(var(--acc-rgb), .4); clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%); }
 #mark-size::-moz-range-track { height: 10px; background: rgba(var(--acc-rgb), .4); clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%); }
-#mark-size::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 18px; margin-top: -4px; border: 0; border-radius: 1px; background: var(--acc); box-shadow: 0 0 6px var(--acc); }
+#mark-size::-webkit-slider-thumb { appearance: none; width: 8px; height: 18px; margin-top: -4px; border: 0; border-radius: 1px; background: var(--acc); box-shadow: 0 0 6px var(--acc); }
 #mark-size::-moz-range-thumb { width: 8px; height: 18px; border: 0; border-radius: 1px; background: var(--acc); box-shadow: 0 0 6px var(--acc); }
 .mark-input {
   position: fixed;
   z-index: 9600;
   box-sizing: border-box;
   min-width: 140px;
+  field-sizing: content; /* 宽高跟着内容走，不再需要脚本量 scrollWidth / scrollHeight */
   padding: 2px 6px;
   resize: none;
   overflow: hidden;
@@ -253,8 +269,8 @@ nav {
 .edge-hint.right { right: 0; }
 .edge-hint.on { animation: edge-fill 1s linear forwards; }
 @keyframes edge-fill { from { opacity: .2; transform: scaleY(0); } to { opacity: .95; transform: scaleY(1); } }
-#ws-menu, #arrange-menu { min-width: 0; width: 156px; padding: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-#ws-menu[hidden], #arrange-menu[hidden] { display: none; }
+#ws-menu, #arrange-menu { min-width: 0; width: 156px; padding: 8px; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+#ws-menu:popover-open, #arrange-menu:popover-open { display: grid; } /* 只在打开时设 display，否则会盖掉 popover 默认的 display: none，菜单就关不掉 */
 #ws-menu button, #arrange-menu button { justify-content: center; gap: 0; height: 36px; padding: 0; border: 1px solid transparent; }
 #ws-menu button:hover, #ws-menu button:focus-visible, #ws-menu button.active, #arrange-menu button:hover, #arrange-menu button:focus-visible, #arrange-menu button.active { border-color: var(--acc); }
 #ws-menu button svg, #arrange-menu button svg { width: 18px; height: 18px; }
@@ -323,8 +339,6 @@ nav {
   background:
     linear-gradient(90deg, rgba(var(--acc-rgb), .12), rgba(var(--vio-rgb), .06) 60%, transparent),
     rgba(0, 0, 0, .28);
-  border-bottom: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 rgba(var(--acc-rgb), .5);
   cursor: var(--cur-move);
   user-select: none;
   -webkit-user-select: none;
@@ -511,8 +525,6 @@ nav {
   gap: 8px;
   padding: 10px 12px 10px 16px;
   background: linear-gradient(90deg, rgba(var(--acc-rgb), .12), rgba(var(--vio-rgb), .06) 60%, transparent), rgba(0, 0, 0, .28);
-  border-bottom: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 rgba(var(--acc-rgb), .5);
 }
 .days-head h2 { flex: 1; margin: 0; color: var(--acc); font: 600 14px var(--mono); letter-spacing: .04em; }
 .days-add { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: var(--acc); cursor: var(--cur-pointer); transition: color .2s; }
@@ -560,8 +572,6 @@ nav {
   gap: 8px;
   padding: 10px 12px 10px 16px;
   background: linear-gradient(90deg, rgba(var(--acc-rgb), .12), rgba(var(--vio-rgb), .06) 60%, transparent), rgba(0, 0, 0, .28);
-  border-bottom: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 rgba(var(--acc-rgb), .5);
 }
 .help-head button { cursor: var(--cur-pointer); }
 .help.dragging .help-head { cursor: var(--cur-moving); }
@@ -661,6 +671,7 @@ nav {
   width: 100%;
   min-height: 56px;
   max-height: 260px;
+  field-sizing: content;
   padding: 4px 6px;
   border: 1px solid var(--line-strong);
   border-radius: 2px;
@@ -721,9 +732,18 @@ body[data-bg="image"] #bg { display: none; }
 body[data-bg="image"] nav { background: rgba(var(--nav-rgb), .4); }
 
 /* 主题设置窗口：停靠在右上角，调字号和透明度时能直接看到便笺的变化 */
-.settings { width: min(420px, calc(100vw - 28px)); }
+.settings { width: clamp(300px, 34vw, 480px); max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+.settings .help-box { max-height: inherit; }
+.set-sw { position: relative; width: 36px; height: 20px; padding: 0; border: 1px solid var(--line-strong); border-radius: 10px; background: rgba(var(--bg-rgb), .6); cursor: var(--cur-pointer); transition: background .2s, border-color .2s; }
+.set-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
+.set-sw[aria-checked="true"] { border-color: var(--acc); background: rgba(var(--acc-rgb), .25); }
+.set-sw[aria-checked="true"]::after { background: var(--acc); transform: translateX(16px); }
+.set-row-sw { grid-template-columns: 74px 1fr; }
+.set-row-sw .set-sw { justify-self: end; }
+@media (max-width: 420px) { .set-row { grid-template-columns: 56px 1fr 40px; gap: 8px; } .settings .help-body { padding: 4px 12px 14px; } }
+@media (max-height: 560px) { .set-body h3 { margin-top: 10px; } .set-row { margin: 5px 0; } .set-foot { margin-top: 10px; } .theme-prev { height: 24px; } .bg-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); } }
 .set-body h3:first-child { margin-top: 12px; }
-.theme-grid, .bg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.theme-grid, .bg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-top: 6px; }
 .theme-card {
   display: flex;
   flex-direction: column;
@@ -865,14 +885,12 @@ body[data-bg="image"] nav { background: rgba(var(--nav-rgb), .4); }
   background:
     linear-gradient(90deg, rgba(var(--acc-rgb), .12), rgba(var(--vio-rgb), .06) 60%, transparent),
     rgba(0, 0, 0, .28);
-  border-bottom: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 rgba(var(--acc-rgb), .5);
   cursor: var(--cur-move);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
-.timer-ring { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: rgba(var(--amber-rgb), .16); color: var(--amber); }
+.timer-ring { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; background: rgba(var(--amber-rgb), .16); color: var(--amber); }
 .timer-tabs { display: flex; gap: 2px; }
 .timer-tabs button { display: grid; place-items: center; width: 28px; height: 24px; padding: 0; border: 0; border-radius: 2px; background: none; color: var(--acc); opacity: .55; cursor: var(--cur-pointer); transition: color .2s, opacity .2s; }
 .timer-tabs button svg { width: 16px; height: 16px; }
@@ -902,7 +920,6 @@ body[data-bg="image"] nav { background: rgba(var(--nav-rgb), .4); }
   text-align: center;
   color-scheme: dark;
   cursor: var(--cur-text);
-  -moz-appearance: textfield;
   appearance: textfield;
 }
 .t-spin input::-webkit-inner-spin-button, .t-spin input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -1037,7 +1054,7 @@ body.away::after { animation-play-state: paused; }
   </div>
 </nav>
 
-<div class="menu" id="note-menu" role="menu" aria-label="便签菜单" hidden>
+<div class="menu" id="note-menu" role="menu" aria-label="便签菜单" popover="manual">
   <button type="button" role="menuitem" id="note-menu-lock"><svg class="ico-lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a6 6 0 0 1 12 0v3M5 11h14v9H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg><svg class="ico-unlock" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a6 6 0 0 1 11.2-3M5 11h14v9H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg><span>锁定标签</span></button>
   <button type="button" role="menuitem" id="note-menu-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14M9 19h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg><span>添加标题</span></button>
   <button type="button" role="menuitem" id="note-menu-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v12H8zM5 16V4h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg><span>复制内容</span></button>
@@ -1046,18 +1063,18 @@ body.away::after { animation-play-state: paused; }
   <button type="button" role="menuitem" id="note-menu-move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 7l5 5-5 5M20 5v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg><span>移到工作区</span></button>
 </div>
 
-<div class="menu" id="ws-menu" role="menu" aria-label="工作区" hidden></div>
+<div class="menu" id="ws-menu" role="menu" aria-label="工作区" popover="manual"></div>
 
-<div class="menu" id="arrange-menu" role="menu" aria-label="自动排列" hidden>
+<div class="menu" id="arrange-menu" role="menu" aria-label="自动排列" popover="manual">
   <button type="button" role="menuitem" data-layout="columns" title="整齐排列" aria-label="整齐排列"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v7H4zM4 13h6v7H4zM13 4h7v4h-7zM13 10h7v10h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>
   <button type="button" role="menuitem" data-layout="rows" title="横向满高" aria-label="横向满高"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4.5v16H4zM9.8 4h4.5v16H9.8zM15.5 4H20v16h-4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>
   <button type="button" role="menuitem" data-layout="grid" title="宫格铺满" aria-label="宫格铺满"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>
   <button type="button" role="menuitem" data-layout="free" id="arrange-free" title="还原位置" aria-label="还原位置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>
 </div>
 
-<div class="menu" id="stash-menu" role="menu" aria-label="稍后" hidden></div>
+<div class="menu" id="stash-menu" role="menu" aria-label="稍后" popover="manual"></div>
 
-<div class="menu" id="marks-menu" role="menu" aria-label="标注" hidden>
+<div class="menu" id="marks-menu" role="menu" aria-label="标注" popover="manual">
   <div class="mk-grid" role="group" aria-label="工具">
     <button type="button" role="menuitemradio" aria-checked="false" data-tool="select" aria-label="选择"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5 18 11l-5.6 1.4L9.8 18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
     <button type="button" role="menuitemradio" aria-checked="false" data-tool="arrow" aria-label="箭头"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M9 5h10v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>
@@ -1080,7 +1097,7 @@ body.away::after { animation-play-state: paused; }
   </div>
 </div>
 
-<div class="menu" id="menu" role="menu" aria-labelledby="btn-menu" hidden>
+<div class="menu" id="menu" role="menu" aria-labelledby="btn-menu" popover="manual">
   <a role="menuitem" href="/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h5v-5h3v5h5V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>返回首页</a>
   <hr>
   <button type="button" role="menuitem" id="btn-export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M7.5 10 12 14.5 16.5 10M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>导出备份</button>
@@ -1118,7 +1135,7 @@ body.away::after { animation-play-state: paused; }
       <ul>
         <li>网格图标是自动排列：点开下拉菜单选择“整齐排列 / 横向满高 / 宫格铺满”，选“还原位置”回到自己摆放的布局（横向满高：不限列数，一行排满窗口宽度后才换行，铺满整个窗口）</li>
         <li>顶栏的窗口图标是工作区：每个工作区有自己的便签和标注，点开菜单点数字切换、点 + 新建、点垃圾桶删除，鼠标在顶栏上滚动也能切换；工作区以数字 1、2、3… 命名，每个工作区有自己的背景，在主题设置里选择</li>
-        <li>左上角汉堡菜单 → <b>主题设置</b>：切换主题（Tech / Aura / Gruvbox），调整便笺内字号和透明度，选择背景或添加本地图片作背景</li>
+        <li>左上角汉堡菜单 → <b>主题设置</b>：切换主题（Tech / Gruvbox / Game），调整便笺内字号和透明度，选择背景或添加本地图片作背景</li>
         <li>顶栏闹钟图标 → <b>计时器</b>：倒计时、闹钟、秒表；可拖动标题栏移动，时间到会响铃并弹出提醒。闹钟页点 + 添加，点时间改时间、点描述改描述（闹钟需要页面一直开着）</li>
       </ul>
       <h3>标注</h3>
@@ -1156,13 +1173,14 @@ body.away::after { animation-play-state: paused; }
       <h3>主题</h3>
       <div class="theme-grid" id="theme-grid" role="group" aria-label="主题">
         <button type="button" class="theme-card" data-theme-pick="cyber" data-theme-scope="cyber" aria-pressed="false"><span class="theme-prev"></span><span class="theme-name">Tech</span></button>
-        <button type="button" class="theme-card" data-theme-pick="aura" data-theme-scope="aura" aria-pressed="false"><span class="theme-prev"></span><span class="theme-name">Aura</span></button>
         <button type="button" class="theme-card" data-theme-pick="gruvbox" data-theme-scope="gruvbox" aria-pressed="false"><span class="theme-prev"></span><span class="theme-name">Gruvbox</span></button>
+        <button type="button" class="theme-card" data-theme-pick="game" data-theme-scope="game" aria-pressed="false"><span class="theme-prev"></span><span class="theme-name">Game</span></button>
       </div>
       <h3>便笺</h3>
       <div class="set-row"><label for="set-font">字号</label><input type="range" id="set-font" min="11" max="24" step="1"><output id="set-font-val" for="set-font"></output></div>
       <div class="set-row"><label for="set-opacity">透明度</label><input type="range" id="set-opacity" min="30" max="100" step="1"><output id="set-opacity-val" for="set-opacity"></output></div>
       <div class="set-row"><label for="set-blur">模糊度</label><input type="range" id="set-blur" min="0" max="30" step="1"><output id="set-blur-val" for="set-blur"></output></div>
+      <div class="set-row set-row-sw"><label for="set-corners">角标</label><button type="button" class="set-sw" id="set-corners" role="switch" aria-checked="true" title="便笺、计时器、弹出菜单左上 / 右下的角标"></button></div>
       <h3>背景</h3>
       <div class="bg-grid" id="bg-grid" role="group" aria-label="背景"></div>
       <div class="set-row"><label for="set-dim">图片遮罩</label><input type="range" id="set-dim" min="0" max="80" step="1"><output id="set-dim-val" for="set-dim"></output></div>
@@ -1397,15 +1415,8 @@ function legacyHtmlToText(html) {
   return out.replace(/\u00a0/g, ' ').replace(/\n+$/, '');
 }
 
-// 浏览器支持 plaintext-only 就用它（粘贴 / 拖放天然只收纯文本），否则退回普通 contenteditable
-const EDIT_MODE = (() => {
-  try {
-    const probe = document.createElement('div');
-    probe.contentEditable = 'plaintext-only';
-    if (probe.contentEditable === 'plaintext-only') return 'plaintext-only';
-  } catch (err) { /* 不支持 */ }
-  return 'true';
-})();
+// plaintext-only：粘贴 / 拖放天然只收纯文本（Chrome、Safari、Firefox 现在都支持）
+const EDIT_MODE = 'plaintext-only';
 
 /* ---------- 代码高亮：围栏查找与 bash / json 词法分析（纯函数，不碰 DOM） ---------- */
 
@@ -2571,6 +2582,15 @@ const noteMenu = $('#note-menu');
 const itemsOf = (m) => [...m.querySelectorAll('[role^="menuitem"]:not(:disabled)')];
 let noteMenuAnchor = null;
 
+// 6 个下拉菜单都是 popover="manual"：进顶层（不再和 z-index 抢层级、不会被父级裁掉），关闭逻辑仍由下面的代码控制。
+// 开合沿用 el.hidden 这一个状态，这里把它接到 popover 的显示 / 隐藏上
+for (const el of document.querySelectorAll('.menu')) {
+  Object.defineProperty(el, 'hidden', {
+    get: () => !el.matches(':popover-open'),
+    set(hide) { if (hide !== el.hidden) el.togglePopover(!hide); },
+  });
+}
+
 // 关掉各种下拉菜单：closeFloatingMenus 是跟着页面内容走的那几个（重新渲染、窗口变化时用），closeAllMenus 连顶栏的汉堡菜单和标注菜单一起关（打开另一个菜单前先调一次）
 function closeFloatingMenus() {
   closeNoteMenu();
@@ -2683,6 +2703,7 @@ function editTitle(id) {
     scheduleSave();
   };
   input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return; // 输入法选字时的回车不算提交
     if (e.key === 'Enter') { e.preventDefault(); finish(true); }
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
   });
@@ -3007,7 +3028,7 @@ wall.addEventListener('focusout', (e) => {
   const content = e.target.closest('.content');
   if (!content || !content.innerHTML || readContent(content)) return;
   const note = data[content.closest('.note').dataset.id];
-  content.innerHTML = '';
+  content.replaceChildren();
   if (note) { note.content = ''; scheduleSave('notes'); }
 });
 
@@ -3040,32 +3061,17 @@ function onLinkHover(e) {
   });
 }
 
-// 拖放：往便签里拖文字时只取纯文本；拖文件进页面时不让浏览器跳转去打开它
-wall.addEventListener('drop', (e) => {
-  const content = e.target.closest('.content');
-  if (!content || e.dataTransfer.files.length || content.getAttribute('contenteditable') === 'false') return;
-  e.preventDefault();
-  const text = e.dataTransfer.getData('text/plain');
-  if (!text) return;
-  const range = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
-  if (range) {
-    const selection = getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-  }
-  content.focus();
-  document.execCommand('insertText', false, text);
-});
+// 拖放：往便签里拖文字，plaintext-only 自己只收纯文本；拖文件进页面时不让浏览器跳转去打开它
 for (const type of ['dragover', 'drop']) {
   document.addEventListener(type, (e) => { if (e.dataTransfer && e.dataTransfer.types.includes('Files')) e.preventDefault(); });
 }
 
-// 粘贴：plaintext-only 下文字交给浏览器（只收纯文本）；只有带图片、或浏览器不支持 plaintext-only 时才自己处理。图片保存到已授权的目录
+// 粘贴：文字交给浏览器（plaintext-only 只收纯文本）；只有带图片时才自己处理，图片保存到已授权的目录
 wall.addEventListener('paste', (e) => {
   const content = e.target.closest('.content');
   if (!content) return;
   const images = [...e.clipboardData.files].filter((file) => file.type.startsWith('image/'));
-  if (!images.length && EDIT_MODE === 'plaintext-only') return;
+  if (!images.length) return;
   e.preventDefault();
   const text = e.clipboardData.getData('text/plain');
   if (text) document.execCommand('insertText', false, text);
@@ -3352,7 +3358,7 @@ function safeFileBase(title) {
 function assignFileNames(notes) {
   const used = new Set();
   const out = new Map();
-  for (const note of [...notes].sort((a, b) => a.file - b.file)) {
+  for (const note of notes.toSorted((a, b) => a.file - b.file)) {
     const base = safeFileBase(note.title || '') || String(note.file);
     let name = base + '.md';
     for (let k = 0; used.has(name.toLowerCase()); k++) name = base + '-' + note.file + (k ? '-' + k : '') + '.md';
@@ -4472,7 +4478,7 @@ function finishDraw(e, cancel) {
     long = !!seg && Math.hypot(seg[1][0] - seg[0][0], seg[1][1] - seg[0][1]) >= 8;
   }
   if (!long) return;
-  const mark = JSON.parse(JSON.stringify(draft));
+  const mark = structuredClone(draft);
   mark.id = uniqueMarkId();
   marks.push(mark);
   scheduleSave('marks');
@@ -4511,7 +4517,7 @@ function startAdjust(e) {
   let narrow = false;
   if (!selectedIds.has(mark.id) || handle) setSelection([mark.id]);
   else if (selectedIds.size > 1 && !e.shiftKey) narrow = true; // 在多选里不拖动只点一下：收窄成这一条
-  markWork.adjust = { mode: handle ? 'handle' : 'move', key: handle ? handle.dataset.end : '', id: mark.id, start: p, origs: new Map(selectedMarks().map((m) => [m.id, JSON.parse(JSON.stringify(m))])), narrow, pointerId: e.pointerId, moved: false };
+  markWork.adjust = { mode: handle ? 'handle' : 'move', key: handle ? handle.dataset.end : '', id: mark.id, start: p, origs: new Map(selectedMarks().map((m) => [m.id, structuredClone(m)])), narrow, pointerId: e.pointerId, moved: false };
   renderMarks();
 }
 
@@ -4586,17 +4592,9 @@ function openMarkInput(point, mark) {
   markInput.style.fontSize = size + 'px';
   markInput.style.color = mark ? mark.color : markColor;
   markInput.hidden = false;
-  fitMarkInput();
   markInput.focus();
 }
 
-function fitMarkInput() { // 输入框按内容的行数 / 最长一行自动调整大小
-  markInput.style.width = '0px';
-  markInput.style.height = '0px';
-  markInput.style.width = Math.max(140, markInput.scrollWidth + 2) + 'px';
-  markInput.style.height = (markInput.scrollHeight + 2) + 'px';
-}
-markInput.addEventListener('input', fitMarkInput);
 
 function commitMarkInput() {
   if (markInput.hidden) return;
@@ -4643,7 +4641,7 @@ function applyMarkSize(index) {
   else markWidth = value;
   saveMarkSizes();
   if (markWork.drawing) updatePreview();
-  if (text && !markInput.hidden && !markWork.mark) { markInput.style.fontSize = markFont + 'px'; fitMarkInput(); }
+  if (text && !markInput.hidden && !markWork.mark) { markInput.style.fontSize = markFont + 'px'; }
   syncMarkUi();
 }
 
@@ -5175,7 +5173,7 @@ async function buildBoardSvg() {
     for (const node of layer.querySelectorAll('.selected')) node.classList.remove('selected');
     marksText = serializer.serializeToString(layer);
   }
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" data-theme="' + settings.theme + '" style="--note-font:' + settings.noteFont + 'px;--note-alpha:' + settings.noteOpacity / 100 + '" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '">' +
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" data-theme="' + settings.theme + '" data-corners="' + (cornersOn() ? 'on' : 'off') + '" style="--note-font:' + settings.noteFont + 'px;--note-alpha:' + settings.noteOpacity / 100 + '" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '">' +
     '<style><![CDATA[' + css + ']]></style>' +
     '<foreignObject x="0" y="0" width="' + width + '" height="' + height + '">' + serializer.serializeToString(holder) + '</foreignObject>' +
     marksText + '</svg>';
@@ -5400,7 +5398,6 @@ function renderTodos() {
 }
 
 function setTodosOpen(open) { todosSide.setOpen(open); }
-function setTodosPinned(pinned) { todosSide.setPinned(pinned); }
 
 function editTodo(li) {
   const entry = todos.find((t) => t.id === li.dataset.id);
@@ -5412,10 +5409,8 @@ function editTodo(li) {
   input.value = entry.text;
   input.setAttribute('aria-label', '代办内容');
   input.spellcheck = false;
-  const fit = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight + 2, 260) + 'px'; };
   textBtn.hidden = true;
   textBtn.after(input);
-  fit();
   input.focus();
   input.setSelectionRange(input.value.length, input.value.length);
   let finished = false;
@@ -5432,7 +5427,6 @@ function editTodo(li) {
     }
     renderTodos();
   };
-  input.addEventListener('input', fit);
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); finish(true); }
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
@@ -5612,7 +5606,7 @@ function sortedDays() { // 按离今天的天数从近到远混排（过期的�
     const n = daysUntil(entry.date);
     return [0, Math.abs(n), n < 0 ? 1 : 0];
   };
-  return [...days].sort((a, b) => {
+  return days.toSorted((a, b) => {
     const ra = rank(a);
     const rb = rank(b);
     return ra[0] - rb[0] || ra[1] - rb[1] || ra[2] - rb[2];
@@ -5698,7 +5692,6 @@ function renderDays() {
 }
 
 function setDaysOpen(open) { daysSide.setOpen(open); }
-function setDaysPinned(pinned) { daysSide.setPinned(pinned); }
 
 /* 页面内的日期 / 时间选择弹层：不用浏览器原生弹层（它的位置不受页面控制，靠右时会伸出窗口） */
 const pickPop = { el: null, anchor: null, off: null };
@@ -5877,6 +5870,7 @@ function editDayName(li) {
     renderDays();
   };
   input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return; // 输入法选字时的回车不算提交
     if (e.key === 'Enter') { e.preventDefault(); finish(true); }
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
   });
@@ -5983,8 +5977,8 @@ $('#btn-help').addEventListener('click', helpWin.open);
    添加的背景图片存在 IndexedDB（bgimg:* 原图、bgthumb:* 缩略图），列表在 kanban_bg_images。 */
 
 const SETTINGS_KEY = 'kanban_settings_v1';
-const THEME_IDS = ['cyber', 'aura', 'gruvbox'];
-const DEFAULT_SETTINGS = { theme: 'cyber', noteFont: 13, noteOpacity: 86, noteBlur: 10, bgDim: 30 };
+const THEME_IDS = ['cyber', 'gruvbox', 'game'];
+const DEFAULT_SETTINGS = { theme: 'cyber', noteFont: 13, noteOpacity: 86, noteBlur: 10, bgDim: 30, corners: null }; // corners: null = 跟随主题（Gruvbox 默认关，其他默认开）
 const FONT_RANGE = [11, 24];
 const OPACITY_RANGE = [30, 100];
 const DIM_RANGE = [0, 80];
@@ -6003,6 +5997,7 @@ const setBlur = $('#set-blur');
 const setBlurVal = $('#set-blur-val');
 const setDim = $('#set-dim');
 const setDimVal = $('#set-dim-val');
+const setCorners = $('#set-corners');
 const bgGrid = $('#bg-grid');
 const bgFile = $('#bg-file');
 const bgMsg = $('#bg-msg');
@@ -6022,6 +6017,7 @@ function loadSettings() {
       out.noteOpacity = clampInt(raw.noteOpacity, ...OPACITY_RANGE, out.noteOpacity);
       out.noteBlur = clampInt(raw.noteBlur, ...BLUR_RANGE, out.noteBlur);
       out.bgDim = clampInt(raw.bgDim, ...DIM_RANGE, out.bgDim);
+      if (typeof raw.corners === 'boolean') out.corners = raw.corners;
     }
   } catch (err) { /* 忽略 */ }
   return out;
@@ -6069,8 +6065,11 @@ function applyNoteVars() {
   docEl.style.setProperty('--bg-dim', String(settings.bgDim / 100));
 }
 
+const cornersOn = () => (typeof settings.corners === 'boolean' ? settings.corners : settings.theme !== 'gruvbox');
+
 function applyTheme() {
   docEl.dataset.theme = settings.theme;
+  docEl.dataset.corners = cornersOn() ? 'on' : 'off';
   readPalette();
   for (const [name, value] of Object.entries(buildCursors())) docEl.style.setProperty(name, value);
   const style = getComputedStyle(docEl);
@@ -6086,6 +6085,7 @@ function applyTheme() {
 function setTheme(id) {
   if (!THEME_IDS.includes(id) || id === settings.theme) return;
   settings.theme = id;
+  settings.corners = null; // 换主题后角标回到该主题的默认
   applyTheme();
   resizeBackground(); // 画布背景按新配色重画
   saveSettings();
@@ -6102,6 +6102,7 @@ function syncSettingsUi() {
   setBlurVal.textContent = settings.noteBlur + 'px';
   setDim.value = String(settings.bgDim);
   setDimVal.textContent = settings.bgDim + '%';
+  setCorners.setAttribute('aria-checked', String(cornersOn()));
 }
 
 /* 背景图片 */
@@ -6298,14 +6299,12 @@ async function fetchWallpaper() {
   const h = Math.min(2160, Math.max(720, Math.round(screen.height * ratio)));
   const seed = Date.now();
   for (const source of WALLPAPER_SOURCES) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20000);
     try {
-      const res = await fetch(source(w, h, seed), { signal: controller.signal, cache: 'no-store' });
+      const res = await fetch(source(w, h, seed), { signal: AbortSignal.timeout(20000), cache: 'no-store' });
       if (!res.ok) continue;
       const blob = await res.blob();
       if (blob.type.startsWith('image/') && blob.size > 0) return blob;
-    } catch (err) { /* 换下一个来源 */ } finally { clearTimeout(timer); }
+    } catch (err) { /* 超时或失败：换下一个来源 */ }
   }
   return null;
 }
@@ -6327,6 +6326,13 @@ btnWallpaper.addEventListener('click', async () => {
     btnWallpaper.disabled = false;
     btnWallpaper.textContent = '获取壁纸';
   }
+});
+
+setCorners.addEventListener('click', () => {
+  settings.corners = !cornersOn();
+  applyTheme();
+  saveSettings();
+  syncSettingsUi();
 });
 
 $('#settings-reset').addEventListener('click', () => {
@@ -6781,7 +6787,7 @@ for (const input of Object.values(cdInputs)) {
     const total = readCdInputs();
     if (total > 0) { tmState.cd.total = total; saveTimerState(); }
   });
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') cdPrimary(); });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) cdPrimary(); });
 }
 
 function renderCountdown() {
@@ -6895,7 +6901,7 @@ function buildAlarm(a) {
 function renderAlarms() {
   if (alList.querySelector('.al-desc-input')) return; // 正在改描述时先不重绘
   alList.textContent = '';
-  const sorted = [...tmState.alarms].sort((a, b) => a.time.localeCompare(b.time));
+  const sorted = tmState.alarms.toSorted((a, b) => a.time.localeCompare(b.time));
   for (const a of sorted) alList.append(buildAlarm(a));
   if (!sorted.length) {
     const empty = document.createElement('li');
@@ -6948,6 +6954,7 @@ function editAlarmDesc(li) {
     renderAlarms();
   };
   input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return; // 输入法选字时的回车不算提交
     if (e.key === 'Enter') { e.preventDefault(); finish(true); }
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
   });
@@ -7129,6 +7136,23 @@ mobileQuery.addEventListener('change', renderAll); // 跨越断点时按新布�
 const flushIfPending = () => { if (saving.timer) flush(); };
 addEventListener('pagehide', flushIfPending);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushIfPending(); });
+
+/* ---------- 多个标签页同时打开 ---------- */
+
+// 每个标签页都按自己内存里的数据保存，后保存的会盖掉先保存的。storage 事件只会在“别的”标签页写了数据时触发：
+// 本页在后台 → 切回来时自动刷新，载入最新数据；本页在前台 → 弹提示，由你决定是否刷新
+const SYNC_KEYS = new Set([STORAGE_KEY, MARKS_KEY, WS_KEY, DAYS_KEY, TODOS_KEY]);
+let staleData = false;
+addEventListener('storage', (e) => {
+  if (e.storageArea !== localStorage || !SYNC_KEYS.has(e.key) || staleData) return;
+  staleData = true;
+  if (!document.hidden) toast('另一个标签页修改了数据：刷新后才能看到；在本页继续编辑会覆盖那边的修改。', { type: 'error', timeout: 15000, action: { label: '刷新', run: () => location.reload() } });
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !staleData) return;
+  if (saving.timer) toast('另一个标签页修改了数据，本页还有没保存的改动，请先确认再刷新。', { type: 'error', timeout: 8000, action: { label: '刷新', run: () => location.reload() } });
+  else location.reload();
+});
 
 /* ---------- 性能：动态背景降载、光带暂停 ---------- */
 

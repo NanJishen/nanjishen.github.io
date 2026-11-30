@@ -1,4 +1,4 @@
-/* 极限工具 · 字幕处理  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css */
+/* 极限工具 · 字幕处理  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
 (window.TOOLS??={}).subtitle=(()=>{
 css('subtitle',String.raw`
 /* 字幕处理 */
@@ -18,7 +18,7 @@ css('subtitle',String.raw`
 .sb-g .in,.sb-g select{width:100%}
 .sb-c{display:flex;gap:10px;align-items:center}.sb-c .in{flex:1;min-width:0}
 .sb input[type=color]{width:42px;height:28px;padding:0;border:1px solid var(--line2);border-radius:6px;background:none;cursor:pointer;flex:none}
-.sb input[type=number]{-moz-appearance:textfield}
+.sb input[type=number]{appearance:textfield}
 .sb-h{color:var(--dim);font-size:12.5px;line-height:1.5}
 .sb-s{display:flex;align-items:center;gap:12px;margin:4px 0 10px;color:var(--dim);font-size:12.5px;letter-spacing:.12em}
 .sb-s::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -186,7 +186,7 @@ const RE_COLOR=attr('color'),RE_SIZE=attr('size'),RE_FACE=attr('face');
 /* 把多行文本拆成每行自成一体（i/b/u 标签跨行时补全），便于逐行套字体标签 */
 const selfClosed=ls=>{const open=[];return ls.map(l=>{const pre=open.map(k=>`<${k}>`).join('');
  for(const m of l.matchAll(/<(\/?)([ibu])>/gi)){const k=m[2].toLowerCase();if(m[1]){const j=open.lastIndexOf(k);if(j>=0)open.splice(j,1)}else open.push(k)}
- return pre+l+[...open].reverse().map(k=>`</${k}>`).join('')})};
+ return pre+l+open.toReversed().map(k=>`</${k}>`).join('')})};
 
 /* 把界面选项换算成各格式共用的开关与数值 */
 function adjCtx(f,a){const fmt=f.fmt,can=CS.includes(fmt),notes=[];

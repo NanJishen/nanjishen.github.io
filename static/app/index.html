@@ -31,15 +31,11 @@
 *{box-sizing:border-box}
 ::selection{background:var(--magenta);color:#000}
 
-html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--cyan) transparent}
-html::-webkit-scrollbar{width:9px}
-html::-webkit-scrollbar-track{background:var(--bg)}
-html::-webkit-scrollbar-thumb{background:linear-gradient(var(--cyan),var(--magenta));border-radius:5px}
-html::-webkit-scrollbar-thumb:hover{background:var(--cyan)}
+html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--cyan) transparent}
 
 body{
   margin:0;
-  min-height:100vh;min-height:100dvh;
+  min-height:100dvh;
   background:var(--bg);
   color:var(--text);
   font-family:var(--font-mono);
@@ -59,6 +55,9 @@ body::after{
   z-index:0;
 }
 
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
 }
@@ -95,7 +94,7 @@ body::after{
 .page{
   position:relative;z-index:1;
   width:100%;max-width:var(--shell-max);margin:0 auto;
-  min-height:100vh;min-height:100dvh;
+  min-height:100dvh;
   padding-left:var(--side-w);
 }
 
@@ -103,7 +102,7 @@ body::after{
 .topbar{
   position:fixed;top:0;left:0;right:0;height:var(--topbar-h);z-index:1000;
   background:transparent;
-  -webkit-backdrop-filter:blur(2px) saturate(90%);backdrop-filter:blur(2px) saturate(90%);
+  backdrop-filter:blur(2px) saturate(90%);
   border-bottom:1px solid var(--glass-line);
 }
 .topbar-inner{
@@ -149,7 +148,7 @@ body::after{
   width:var(--side-w);z-index:999;
   display:flex;flex-direction:column;
   background:transparent;
-  -webkit-backdrop-filter:blur(2px) saturate(90%);backdrop-filter:blur(2px) saturate(90%);
+  backdrop-filter:blur(2px) saturate(90%);
   border-right:1px solid var(--glass-line);
 }
 .side-label{
@@ -165,7 +164,6 @@ body::after{
   overflow-y:auto;scrollbar-width:none;
   counter-reset:nav;
 }
-.nav-links::-webkit-scrollbar{display:none}
 .nav-links a{
   display:flex;align-items:center;gap:12px;
   padding:10px 16px 10px 24px;margin:1px 0;
@@ -182,6 +180,13 @@ body::after{
 .nav-links a:hover{color:var(--cyan);border-left-color:var(--cyan);background:var(--cyan-dim)}
 .nav-links a.active{color:var(--magenta);border-left-color:var(--magenta);background:var(--magenta-dim)}
 .nav-links a:hover::before,.nav-links a.active::before{opacity:1}
+/* 原生滚动联动高亮（Chromium 140+）：侧栏链接指向的 .cat-block 进入视口时由浏览器自动匹配 :target-current。
+   与上面的 .active（JS 兜底，供 Firefox/Safari）必须分开写，否则不认识该伪类的浏览器会丢弃整条规则 */
+@supports (scroll-target-group:auto){
+  .nav-links{scroll-target-group:auto}
+  .nav-links a:target-current{color:var(--magenta);border-left-color:var(--magenta);background:var(--magenta-dim)}
+  .nav-links a:target-current::before{opacity:1}
+}
 @media (max-height:640px) and (min-width:768px){
   .nav-links a{padding-top:7px;padding-bottom:7px}
 }
@@ -198,11 +203,13 @@ body::after{
 .search-row{display:flex;align-items:stretch;gap:10px}
 .search-input-wrap{position:relative;flex:1;min-width:0}
 .search-box input{
-  width:100%;background:rgba(11,16,26,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--text);
+  width:100%;background:rgba(11,16,26,.55);backdrop-filter:blur(8px);color:var(--text);
   border:none;
   padding:10px 38px 10px 14px;font-family:var(--font-mono);font-size:.95em;
   caret-color:var(--magenta);outline:none;transition:background-color .2s;
 }
+.search-box input{appearance:none}
+.search-box input::-webkit-search-cancel-button{display:none}   /* 使用自带的清空按钮，隐藏浏览器原生 ✕ */
 .search-box input::placeholder{color:var(--text-dim)}
 .search-box input:focus{background:rgba(11,16,26,.78)}
 .search-clear-btn{
@@ -215,7 +222,8 @@ body::after{
 .search-clear-btn:hover{color:var(--magenta)}
 .search-input-wrap:has(input:not(:placeholder-shown)) .search-clear-btn{display:flex}   /* 有内容时显示清空按钮，无需 JS 切换类 */
 
-.cat-block{margin-bottom:38px}
+.cat-block{margin-bottom:38px;scroll-margin-top:calc(var(--topbar-h) + 22px)}
+.cat-block:focus{outline:none}
 .category-title{
   font-family:var(--font-display);font-weight:700;
   font-size:1.5em;color:var(--text);margin:0 0 16px;
@@ -223,7 +231,6 @@ body::after{
   border-bottom:1px solid var(--border);
   position:relative;
   display:flex;align-items:baseline;gap:10px;
-  scroll-margin-top:calc(var(--topbar-h) + 22px);
 }
 .category-title .arrow{color:var(--cyan);font-size:.8em}
 .category-title .count{
@@ -246,7 +253,7 @@ body::after{
     /* 鼠标聚光（仅悬停时可见，--mx/--my 由 JS 写入） */
     radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(0,240,255,var(--spot,0)),transparent 65%);
   background-origin:border-box;
-  -webkit-backdrop-filter:blur(2px) saturate(90%);backdrop-filter:blur(2px) saturate(90%);
+  backdrop-filter:blur(2px) saturate(90%);
   border:1px solid var(--bc);
   clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
   padding:14px 16px;
@@ -267,22 +274,24 @@ body::after{
 .cat li:hover::before,.cat li:hover::after{opacity:1}
 
 .item-main{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.cat li a.item-name{
+.cat li .item-name{
+  background:none;border:0;padding:0;text-align:left;line-height:inherit;
   text-decoration:none;color:var(--text);font-weight:700;font-size:1.22em;
   cursor:pointer;font-family:var(--font-mono);letter-spacing:.01em;
   transition:color .2s,text-shadow .2s;
 }
-.cat li:hover a.item-name{color:var(--amber);text-shadow:0 0 10px rgba(232,255,91,.35)}
+.cat li:hover .item-name{color:var(--amber);text-shadow:0 0 10px rgba(232,255,91,.35)}
 .cat li p{margin:4px 0 0;color:var(--text-dim);font-size:1.02em;line-height:1.4;transition:color .2s}
 .cat li:hover p{color:var(--magenta)}
 
 .dls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;margin-left:auto}
-.dls a{
+.dls a,.dls button{
+  background:none;border:0;font:inherit;cursor:pointer;
   text-decoration:none;color:var(--cyan);font-size:.85em;
   padding:3px;line-height:1.5;
   transition:background .2s,color .2s;
 }
-.dls a:hover{background:var(--cyan);color:#000}
+.dls a:hover,.dls button:hover{background:var(--cyan);color:#000}
 
 .loading,.error,.empty{padding:60px 20px;text-align:center;color:var(--text-dim);font-family:var(--font-mono)}
 .error{color:var(--magenta)}
@@ -292,12 +301,12 @@ body::after{
    MODAL
    ============================================================ */
 /* 原生 <dialog>：showModal() 进入浏览器顶层，自带遮罩(::backdrop)、Esc 关闭、焦点陷阱，关闭后焦点回到触发处 */
-.modal::backdrop{background:rgba(2,4,8,.38);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.modal::backdrop{background:rgba(2,4,8,.38);backdrop-filter:blur(4px)}
 .modal{
   display:none;margin:auto;padding:0;color:inherit;
   width:90%;max-width:900px;max-height:80vh;max-height:80dvh;
   background:linear-gradient(160deg,rgba(16,26,44,.58),rgba(9,14,26,.42));   /* 透明玻璃底 */
-  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  backdrop-filter:blur(18px) saturate(150%);
   border:1px solid var(--magenta);
   box-shadow:0 0 0 1px rgba(255,45,120,.15),0 0 40px rgba(255,45,120,.18);
   overflow:hidden;
@@ -337,13 +346,6 @@ html:has(dialog[open]){overflow:hidden}   /* 弹窗打开时锁定背景滚动 *
 }
 /* custom scrollbar — themed, thin, no native chrome */
 .modal-body{scrollbar-width:thin;scrollbar-color:var(--cyan) transparent}
-.modal-body::-webkit-scrollbar{width:7px}
-.modal-body::-webkit-scrollbar-track{background:transparent}
-.modal-body::-webkit-scrollbar-thumb{
-  background:linear-gradient(var(--cyan),var(--magenta));
-  border-radius:4px;
-}
-.modal-body::-webkit-scrollbar-thumb:hover{background:var(--cyan)}
 
 .modal-content pre{
   position:relative;
@@ -364,7 +366,6 @@ html:has(dialog[open]){overflow:hidden}   /* 弹窗打开时锁定背景滚动 *
   padding:0 60px 0 14px;
   background:rgba(20,30,45,.4);
   backdrop-filter:blur(8px) saturate(140%);
-  -webkit-backdrop-filter:blur(8px) saturate(140%);
   border-bottom:1px solid var(--border);
   color:var(--text-dim);font-size:.7em;letter-spacing:.04em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -380,6 +381,7 @@ html:has(dialog[open]){overflow:hidden}   /* 弹窗打开时锁定背景滚动 *
 }
 .modal-content pre .copy-btn:hover{color:#000;background:var(--cyan)}
 .modal-content pre .copy-btn.copied{color:var(--amber)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .modal-content h1,.modal-content h2,.modal-content h3,.modal-content h4{color:var(--cyan);margin:16px 0 10px;font-family:var(--font-display)}
 .modal-content h1{font-size:1.6em}
 .modal-content h2{font-size:1.4em}
@@ -491,9 +493,9 @@ html.cur-on:not(.cur-text):has(dialog[open]) :is(a,button,summary){cursor:pointe
   .sidebar{
     top:calc(var(--topbar-h) + 6px);bottom:auto;left:auto;right:10px;
     width:min(240px,calc(100vw - 20px));height:auto;
-    max-height:calc(100vh - var(--topbar-h) - 20px);max-height:calc(100dvh - var(--topbar-h) - 20px);
+    max-height:calc(100dvh - var(--topbar-h) - 20px);
     background:rgba(11,16,26,.80);
-    -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+    backdrop-filter:blur(18px) saturate(160%);
     border:1px solid var(--glass-line);border-radius:4px;
     box-shadow:0 12px 32px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.4);
     transform-origin:top right;
@@ -502,7 +504,7 @@ html.cur-on:not(.cur-text):has(dialog[open]) :is(a,button,summary){cursor:pointe
   }
   .topbar.nav-open + .sidebar{opacity:1;visibility:visible;pointer-events:auto;transform:none}
   .side-label{padding:12px 16px 6px}
-  .nav-links{padding:0 0 8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .nav-links{padding:0 0 8px;overscroll-behavior:contain}
   .nav-links a{padding:12px 16px}
   .nav-links a::before{display:inline}
 
@@ -519,10 +521,10 @@ html.cur-on:not(.cur-text):has(dialog[open]) :is(a,button,summary){cursor:pointe
 <header class="topbar" id="topbar">
   <div class="topbar-inner">
     <a class="brand" id="brandLink" href="#"><span class="glitch" data-text="极限玩家">极限玩家</span></a>
-    <div class="search-box" id="searchBox">
+    <div class="search-box" id="searchBox" role="search">
       <div class="search-row">
         <div class="search-input-wrap">
-          <input type="text" id="searchInput" aria-label="搜索软件" placeholder="&gt; Search">
+          <input type="search" id="searchInput" aria-label="搜索软件" placeholder="&gt; Search" enterkeyhint="search" autocomplete="off">
           <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="清空搜索">✕</button>
         </div>
       </div>
@@ -550,6 +552,7 @@ html.cur-on:not(.cur-text):has(dialog[open]) :is(a,button,summary){cursor:pointe
     <button type="button" class="modal-close-btn" id="modalClose" aria-label="关闭">✕</button>
   </div>
   <div class="modal-body modal-content" id="modalContent"></div>
+  <div class="sr-only" id="copyStatus" role="status"></div>
 </dialog>
 
 <script src="app.js"></script>
@@ -562,6 +565,7 @@ html.cur-on:not(.cur-text):has(dialog[open]) :is(a,button,summary){cursor:pointe
 
   const topbarEl   = document.getElementById('topbar');
   const navLinks   = document.getElementById('navLinks');
+  const copyStatus = document.getElementById('copyStatus');
   const brandLink  = document.getElementById('brandLink');
   const mobileNavBtn    = document.getElementById('mobileNavBtn');
   const searchBox   = document.getElementById('searchBox');
@@ -683,21 +687,25 @@ html.cur-on:not(.cur-text):has(dialog[open]) :is(a,button,summary){cursor:pointe
   }
 
   function addCopyButtons(root){
-    root.querySelectorAll('pre').forEach(pre => {
+    root.querySelectorAll('pre').forEach((pre, n) => {
       const code = pre.textContent; // captured before the button itself is inserted
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'copy-btn';
-      btn.textContent = 'Copy';
+      // 可见文字变化时同步无障碍名称（以可见文字开头），并区分多个代码块
+      const setLabel = text => { btn.textContent = text; btn.setAttribute('aria-label', text + ' 代码块 ' + (n + 1)); };
+      setLabel('Copy');
       let resetTimer;
       btn.addEventListener('click', () => {
         copyText(code).then(ok => {
-          btn.textContent = ok ? 'Copied!' : 'Failed';
+          setLabel(ok ? 'Copied!' : 'Failed');
           btn.classList.toggle('copied', ok);
+          copyStatus.textContent = ok ? '已复制代码块 ' + (n + 1) : '复制失败';   // 读屏播报结果
           clearTimeout(resetTimer);
           resetTimer = setTimeout(() => {
-            btn.textContent = 'Copy';
+            setLabel('Copy');
             btn.classList.remove('copied');
+            copyStatus.textContent = '';
           }, 1500);
         });
       });
@@ -906,7 +914,7 @@ html.cur-on:not(.cur-text):has(dialog[open]) :is(a,button,summary){cursor:pointe
     topbarEl.classList.toggle('nav-open', opening);
     mobileNavBtn.classList.toggle('active', opening);
     if (opening) {
-      const cur = navLinks.querySelector('a.active');
+      const cur = currentNavLink();
       if (cur) navLinks.scrollTop = cur.offsetTop - navLinks.offsetTop - (navLinks.clientHeight - cur.offsetHeight) / 2;
     }
   });
@@ -944,8 +952,8 @@ html.cur-on:not(.cur-text):has(dialog[open]) :is(a,button,summary){cursor:pointe
 
   function cardHtml(row){
     const it = row.it;
-    let h = '<li><div class="item-main"><div><a class="item-name" href="" data-id="' + row.id + '">' +
-      escapeHtml(it.name) + '</a><p>' + escapeHtml(it.desc || '') + '</p></div></div>';
+    let h = '<li><div class="item-main"><div><button type="button" class="item-name" data-id="' + row.id + '">' +
+      escapeHtml(it.name) + '</button><p>' + escapeHtml(it.desc || '') + '</p></div></div>';
     if (it.links && it.links.length){
       h += '<div class="dls">';
       for (const link of it.links){
@@ -957,7 +965,7 @@ html.cur-on:not(.cur-text):has(dialog[open]) :is(a,button,summary){cursor:pointe
         } else {
           // 没写 href：emoji 当按钮用。⌨ 打开快捷键弹窗，其余打开该条目的详情弹窗
           const act = link.emoji.startsWith('\u2328') ? 'keys' : 'detail';
-          h += '<a href="" data-id="' + row.id + '" data-act="' + act + '"' + tip + '>' + escapeHtml(link.emoji) + '</a>';
+          h += '<button type="button" data-id="' + row.id + '" data-act="' + act + '"' + tip + '>' + escapeHtml(link.emoji) + '</button>';
         }
       }
       h += '</div>';
@@ -972,30 +980,46 @@ html.cur-on:not(.cur-text):has(dialog[open]) :is(a,button,summary){cursor:pointe
       const rows = ql ? g.rows.filter(r => r.q.includes(ql)) : g.rows;
       if (!rows.length) continue;
       total += rows.length;
-      html += '<div class="cat-block"><h2 id="' + escapeHtml(g.cat.id) + '" class="category-title">' +
+      html += '<div class="cat-block" id="' + escapeHtml(g.cat.id) + '" tabindex="-1"><h2 class="category-title">' +
         '<span class="arrow">▸</span><span>' + escapeHtml(g.cat.title) + '</span>' +
         '<span class="count">[' + rows.length + (ql ? ' / ' + g.rows.length : '') + ']</span></h2>' +
         '<ul class="cat">' + rows.map(cardHtml).join('') + '</ul></div>';
     }
     content.innerHTML = html || '<div class="empty">// 未找到匹配结果 — 尝试其他关键词</div>';
-    titles = Array.from(content.querySelectorAll('.category-title'));
+    titles = Array.from(content.querySelectorAll('.cat-block'));
     updateActiveNav();
   }
 
-  // 一个监听器接管所有“无 href”的卡片按钮（条目名 / 详情 emoji / ⌨ 快捷键）
+  // 一个监听器接管所有卡片按钮（条目名 / 详情 emoji / ⌨ 快捷键）
   content.addEventListener('click', e => {
-    const a = e.target.closest('a[data-id]');
+    const a = e.target.closest('button[data-id]');
     if (!a) return;
-    e.preventDefault();
     const it = byId[Number(a.dataset.id)];
     if (a.dataset.act === 'keys') openKeyboard(it.name);
     else openModal(it.name, it.detail);
   });
 
   /* ---------------- scrollspy: highlight current category in sidebar ---------------- */
+  // 支持 scroll-target-group 的浏览器（Chromium 140+）由 CSS 的 :target-current 完成高亮，JS 只同步 aria-current；
+  // 其余浏览器（Firefox/Safari）仍用下面的 scroll 监听 + .active 兜底。
+  const nativeSpy = CSS.supports('scroll-target-group:auto');
+  const currentNavLink = () => nativeSpy
+    ? navLinks.querySelector('a:target-current')
+    : navLinks.querySelector('a.active');
   let activeId = null;
+  function setAriaCurrent(cur){
+    navAnchors.forEach(a => {
+      if (a === cur) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }
   function updateActiveNav(){
     if (!titles.length || !navAnchors.length) return;
+    if (nativeSpy) {
+      // :target-current 在下一次渲染更新后才反映最新位置，等两帧再读取
+      requestAnimationFrame(() => requestAnimationFrame(() => setAriaCurrent(currentNavLink())));
+      return;
+    }
     const offset = topbarEl.offsetHeight + 28;
     let currentId = titles[0].id;
     for (const t of titles){
@@ -1007,13 +1031,18 @@ html.cur-on:not(.cur-text):has(dialog[open]) :is(a,button,summary){cursor:pointe
     navAnchors.forEach(a => {
       a.classList.toggle('active', a.getAttribute('href') === '#' + currentId);
     });
+    setAriaCurrent(currentNavLink());
   }
-  let spyTicking = false;
-  window.addEventListener('scroll', () => {
-    if (spyTicking) return;
-    spyTicking = true;
-    requestAnimationFrame(() => { updateActiveNav(); spyTicking = false; });
-  }, { passive: true });
+  if (nativeSpy) {
+    window.addEventListener('scrollend', updateActiveNav, { passive: true });
+  } else {
+    let spyTicking = false;
+    window.addEventListener('scroll', () => {
+      if (spyTicking) return;
+      spyTicking = true;
+      requestAnimationFrame(() => { updateActiveNav(); spyTicking = false; });
+    }, { passive: true });
+  }
 
   // filtering to a short result list naturally clamps the page's scroll position
   // near the top (there's not enough height left to stay scrolled down); clearing

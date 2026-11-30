@@ -1,4 +1,4 @@
-/* 极限工具 · 批量重命名  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css */
+/* 极限工具 · 批量重命名  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
 (window.TOOLS??={}).rename=(()=>{
 /* ---------- 批量重命名 ---------- */
 function rename(r){
@@ -113,7 +113,7 @@ function rename(r){
    try{await it.parent.getFileHandle(to);throw new Error('目标已存在')}catch(e){if(e.name!=='NotFoundError')throw e}
    const src=await it.handle.getFile(),nh=await it.parent.getFileHandle(to,{create:true});await src.stream().pipeTo(await nh.createWritable());await it.parent.removeEntry(old);it.handle=nh}
   const set=dirSet(it.dir);set.delete(old.toLowerCase());set.add(to.toLowerCase());it.name=to}
- async function execute(pairs){const fails=[],groups={};let done=0;pairs.forEach(p=>(groups[p.it.dir]||=[]).push(p));
+ async function execute(pairs){const fails=[];let done=0;const groups=Object.groupBy(pairs,p=>p.it.dir);
   for(const g of Object.values(groups)){const cur=new Set(g.map(p=>p.it.name.toLowerCase())),chain=g.filter(p=>cur.has(p.to.toLowerCase())),direct=g.filter(p=>!chain.includes(p)),parked=[];
    for(const p of chain){try{await mv(p.it,'__tmp_'+Date.now().toString(36)+'_'+p.it.id);parked.push(p)}catch(e){fails.push(`${p.it.name}：${e.message}`)}}
    for(const p of direct){try{await mv(p.it,p.to);done++}catch(e){fails.push(`${p.it.name}：${e.message}`)}}

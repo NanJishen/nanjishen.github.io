@@ -1,4 +1,4 @@
-/* 极限工具 · 视频下载  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css */
+/* 极限工具 · 视频下载  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
 (window.TOOLS??={}).video=(()=>{
 css('video',String.raw`
 /* 视频下载器 */
@@ -23,7 +23,7 @@ css('video',String.raw`
 function video(r){
  const LS='devbox.video.base',DEF='http://127.0.0.1:8765';
  let base=DEF;try{base=localStorage.getItem(LS)||DEF}catch(e){}
- r.innerHTML=`<div class="pane"><div class="lbl">视频链接<span class="sp"></span><button class="ghost pri" id="vg">解析</button><button class="ghost" data-x="#vu">清空</button><button class="ghost" id="vsv">服务</button></div><textarea id="vu" class="s" aria-label="视频链接" spellcheck="false" placeholder="视频链接支持多个，也支持抖音/小红书的整段分享文字，Ctrl+Enter 解析"></textarea></div><div class="bar" style="margin-top:12px"><span class="status" id="vs"></span><span class="sp"></span><button class="btn" id="va" hidden>全部下载</button><span class="status" id="vn"></span></div><div id="vl"></div><dialog id="vdlg"><p>下载服务地址</p><input class="in" id="vb" spellcheck="false" aria-label="下载服务地址"><div class="status" id="vds" style="margin-top:10px"></div><div class="acts"><button class="btn" id="vcc">取消</button><button class="btn pri" id="vok">保存</button></div></dialog>`;
+ r.innerHTML=`<div class="pane"><div class="lbl">视频链接<span class="sp"></span><button class="ghost pri" id="vg">解析</button><button class="ghost" data-x="#vu">清空</button><button class="ghost" id="vsv">服务</button></div><textarea id="vu" class="s" aria-label="视频链接" spellcheck="false" placeholder="视频链接支持多个，也支持抖音/小红书的整段分享文字，Ctrl+Enter 解析"></textarea></div><div class="bar" style="margin-top:12px"><span class="status" id="vs"></span><span class="sp"></span><button class="btn" id="va" hidden>全部下载</button><span class="status" id="vn"></span></div><div id="vl"></div><dialog id="vdlg" closedby="any"><p>下载服务地址</p><input class="in" id="vb" spellcheck="false" aria-label="下载服务地址"><div class="status" id="vds" style="margin-top:10px"></div><div class="acts"><button class="btn" id="vcc">取消</button><button class="btn pri" id="vok">保存</button></div></dialog>`;
  const vb=$('#vb'),vs=$('#vs'),vl=$('#vl'),vn=$('#vn'),vu=$('#vu'),va=$('#va'),vd=$('#vdlg'),vds=$('#vds');
  let ready=false,items=[];
  const API=p=>base.replace(/\/+$/,'')+p;
@@ -36,10 +36,8 @@ function video(r){
  const site=u=>{let h='';try{h=new URL(u).hostname.toLowerCase()}catch(e){}for(const[d,n]of SITES)if(d.split('|').some(x=>h==x||h.endsWith('.'+x)))return n;return''};
  const urls=s=>[...new Set((s.match(/https?:\/\/[^\s\u3000"'<>，。！？、；：（）【】「」『』]+/g)||[]).map(u=>u.replace(/[.,;:!?]+$/,'')))];
  async function api(p,ms=90000){
-  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
-  try{const res=await fetch(API(p),{signal:c.signal}),j=await res.json().catch(()=>({}));if(!res.ok||j.error)throw new Error(j.error||'服务返回 '+res.status);return j}
-  catch(e){if(e.name=='AbortError')throw new Error('请求超时');if(e instanceof TypeError){const x=new Error('无法连接下载服务');x.conn=true;throw x}throw e}
-  finally{clearTimeout(t)}}
+  try{const res=await fetch(API(p),{signal:AbortSignal.timeout(ms)}),j=await res.json().catch(()=>({}));if(!res.ok||j.error)throw new Error(j.error||'服务返回 '+res.status);return j}
+  catch(e){if(e.name=='TimeoutError'||e.name=='AbortError')throw new Error('请求超时');if(e instanceof TypeError){const x=new Error('无法连接下载服务');x.conn=true;throw x}throw e}}
  async function check(){
   vs.className='status';vs.textContent='检测中…';
   try{await api('/api/ping',3000);ready=true;vs.className='status ok';vs.textContent='✓ 已连接';return true}
@@ -98,8 +96,8 @@ function video(r){
  const saveBase=async()=>{let v=vb.value.trim()||DEF;if(!/^https?:\/\//i.test(v))v='http://'+v;base=v.replace(/\/+$/,'');vb.value=base;try{localStorage.setItem(LS,base)}catch(e){}
   vds.className='status';vds.textContent='检测中…';const ok=await check();vds.className='status '+(ok?'ok':'err');vds.textContent=ok?'✓ 已连接':'✗ 无法连接该地址';if(ok)vd.close()};
  $('#vok').onclick=saveBase;$('#vcc').onclick=()=>vd.close();
- vb.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();saveBase()}};
- vd.onmousedown=e=>{if(e.target==vd)vd.close()};
+ vb.onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key=='Enter'){e.preventDefault();saveBase()}};
+ lightDismiss(vd);
  vu.onkeydown=e=>{if(e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('#vg').click()}};
  check();
 }

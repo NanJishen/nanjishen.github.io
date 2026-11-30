@@ -8,27 +8,21 @@
         "type": "tabs",
         "children": [
           {
-            "id": "05b47f298020d0a8",
-            "type": "leaf",
-            "state": {
-              "type": "empty",
-              "state": {},
-              "icon": "lucide-file",
-              "title": "新标签页"
-            }
-          },
-          {
             "id": "55eab67db3cc7f56",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "posts/windows-opt.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
               "icon": "lucide-file",
-              "title": "新标签页"
+              "title": "windows-opt"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -118,6 +112,7 @@
             "state": {
               "type": "outline",
               "state": {
+                "file": "posts/windows-opt.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""

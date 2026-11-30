@@ -29,7 +29,7 @@
   --surface-hover:transparent;
   /* 弹出菜单（搜索引擎菜单、n/a/c 搜索结果、dock 弹层）：底色和不透明度与卡片完全一致，随「透明度」变化；
      只有卡片近乎全透明时才用 .3 的下限，再加一点轻微模糊，避免后面的文字直接穿透；模糊度大于 0 时改用设置里的模糊度 */
-  --popup-bg:rgba(var(--card-rgb), max(var(--card-alpha), .3));
+  --popup-bg:color-mix(in srgb, var(--card-color) calc(max(var(--card-alpha), .3) * 100%), transparent);
   --popup-blur:blur(6px);
   --border:rgba(232,180,90,.14);
   --border-strong:rgba(232,180,90,.38);
@@ -43,15 +43,13 @@
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
   --radius: 14px;
   --page-max: 1140px;
-  --card-rgb:14,12,10;          /* 分类卡片底色；不透明度由设置里的「卡片透明度」控制 */
+  --card-color:#0e0c0a;          /* 分类卡片底色；不透明度由设置里的「卡片透明度」控制 */
   --card-alpha:0;
   --img-dim:.35;
   --glass-blur:14px;
 }
 *{box-sizing:border-box}
 html{background-color:#000;background-image:radial-gradient(900px 520px at 80% -8%,rgba(212,175,55,.06),transparent 62%),radial-gradient(700px 500px at 10% 105%,rgba(255,255,255,.03),transparent 65%);background-attachment:fixed;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
-html::-webkit-scrollbar{width:9px}
-html::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:8px}
 body{
   margin:0;
   background:transparent;
@@ -81,12 +79,13 @@ button{font-family:inherit;cursor:pointer}
 /* 搜索框 = 顶栏卡片：边框、圆角、底色（跟随「透明度」）和 .module 一致；模糊只在设置里「毛玻璃模糊度」大于 0 时才有 */
 .search{
   flex:1;display:flex;align-items:center;gap:6px;
-  background:rgba(var(--card-rgb), var(--card-alpha));
+  background:color-mix(in srgb, var(--card-color) calc(var(--card-alpha) * 100%), transparent);
   border:1px solid var(--border);
   border-radius:var(--radius);
   padding:8px 14px;
   transition:border-color .2s, box-shadow .2s;
   position:relative;
+  anchor-name:--search;
 }
 .search__engine{
   position:relative;flex:none;
@@ -103,17 +102,19 @@ button{font-family:inherit;cursor:pointer}
 .search__prompt.is-open{
   transform:rotate(90deg);
 }
+#engine-btn{anchor-name:--engine-btn}
 .search__menu{
-  display:none;position:fixed;
-  min-width:70px;padding:8px;
-  background:var(--popup-bg);
+  position:fixed;position-anchor:--engine-btn;
+  inset:auto;margin:0;top:calc(anchor(bottom) + 10px);left:anchor(left);   /* 贴着 ❯ 按钮下方；右侧放不下时翻到按钮右沿对齐 */
+  position-try-fallbacks:--menu-right;
+  min-width:70px;padding:8px;overflow:visible;
+  background:var(--popup-bg);color:inherit;
   backdrop-filter:var(--popup-blur);
-  -webkit-backdrop-filter:var(--popup-blur);
   border:1px solid var(--border-strong);
   border-radius:12px;
-  z-index:120;
 }
-.search__menu.is-open{display:flex;flex-direction:column;gap:1px}
+@position-try --menu-right{left:auto;right:anchor(right)}
+.search__menu:popover-open{display:flex;flex-direction:column;gap:1px}
 .search__menu button{
   display:block;width:100%;text-align:left;
   padding:7px 12px;border:none;border-radius:8px;
@@ -158,17 +159,18 @@ button{font-family:inherit;cursor:pointer}
 
 /* ---------- n / a 关键字搜索下拉 ---------- */
 .navres{
-  display:none;position:fixed;z-index:130;
-  max-height:min(78vh,600px);overflow-y:auto;
+  position:fixed;position-anchor:--search;
+  inset:auto;margin:0;top:calc(anchor(bottom) + 8px);left:anchor(left);width:anchor-size(width);
+  color:inherit;
+  max-height:min(78dvh,600px);overflow-y:auto;
   padding:6px;
   background:var(--popup-bg);
   backdrop-filter:var(--popup-blur);
-  -webkit-backdrop-filter:var(--popup-blur);
   border:1px solid var(--border-strong);
   border-radius:14px;
   scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent;
 }
-.navres.is-open{display:block}
+.navres:popover-open{display:block}
 .navres__item{
   display:flex;align-items:baseline;gap:10px;min-width:0;
   padding:8px 12px;border-radius:9px;cursor:pointer;
@@ -214,7 +216,7 @@ button{font-family:inherit;cursor:pointer}
 body.navres-open .board{opacity:0;pointer-events:none}
 .module{
   position:relative;
-  background:rgba(var(--card-rgb), var(--card-alpha));
+  background:color-mix(in srgb, var(--card-color) calc(var(--card-alpha) * 100%), transparent);
   border:1px solid var(--border);
   border-radius:var(--radius);
   padding:15px;
@@ -243,35 +245,36 @@ body.navres-open .board{opacity:0;pointer-events:none}
 .links{display:grid;grid-template-columns:repeat(auto-fill, minmax(96px, 1fr));gap:6px}
 .chip-group{
   position:relative;display:flex;width:100%;align-items:stretch;
-  z-index:1;
+  z-index:1;anchor-scope:--chip;
 }
+.chip-group > .chip{anchor-name:--chip}
 .chip-group:hover,
 .chip-group:focus-within,
 .chip-group.is-open{
   z-index:80;
 }
 .chip-group .flyout{
-  position:absolute;top:100%;left:0;right:auto;
-  display:none;padding-top:6px;min-width:100%;   /* 至少和条目一样宽；6px 是条目与子菜单之间的悬停衔接区 */
+  position:fixed;position-anchor:--chip;inset:auto;margin:0;
+  top:anchor(bottom);left:anchor(left);
+  position-try-fallbacks:--fly-right;   /* 右侧放不下（条目靠屏幕右边）时，改成和条目右沿对齐 */
+  display:none;padding-top:6px;min-width:anchor-size(width);   /* 至少和条目一样宽；6px 是条目与子菜单之间的悬停衔接区 */
   z-index:90;
 }
+@position-try --fly-right{left:auto;right:anchor(right)}
 .chip-group:hover .flyout,
 .chip-group:focus-within .flyout,
 .chip-group.is-open .flyout{display:block}
 .flyout-inner{
   display:flex;flex-direction:column;gap:2px;
   width:max-content;min-width:100%;max-width:min(180px,calc(100vw - 16px));   /* 随内容变宽但最多 180px，长名称省略号截断 */
-  max-height:min(360px, 60vh);overflow-y:auto;
+  max-height:min(360px, 60dvh);overflow-y:auto;
   background:var(--popup-bg);
   backdrop-filter:var(--popup-blur);
-  -webkit-backdrop-filter:var(--popup-blur);
   border:1px solid var(--border-strong);
   border-radius:12px;padding:4px;
   box-shadow:0 12px 32px rgba(0,0,0,.38),0 2px 8px rgba(0,0,0,.2);
   scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent;
 }
-.flyout-inner::-webkit-scrollbar{width:6px}
-.flyout-inner::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:6px}
 .flyout a{
   padding:6px 9px;border-radius:7px;font-size:12.5px;
   color:var(--text);white-space:nowrap;
@@ -326,12 +329,11 @@ body.navres-open .board{opacity:0;pointer-events:none}
   width:max-content;max-width:calc(100% - 20px);
   background:var(--popup-bg);                 /* 和弹出菜单一致：同卡片底色，带 .3 下限 */
   backdrop-filter:var(--popup-blur);
-  -webkit-backdrop-filter:var(--popup-blur);
   border:1px solid var(--border);
   border-radius:999px;
   padding:7px 10px;
   list-style:none;margin:0;
-  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  overflow-x:auto;
 }
 .dock-item{position:relative;flex:none}
 .dock-item--scroll{display:none}   /* 回到顶部 / 底部箭头只在窄屏（手机）显示，桌面不需要 */
@@ -346,9 +348,14 @@ body.navres-open .board{opacity:0;pointer-events:none}
    so the bar itself is free to use overflow-x:auto for horizontal scrolling
    without clipping its own popovers */
 .dock-flyout{
-  position:fixed;display:none;z-index:200;
+  position:fixed;inset:auto;margin:0;padding:0;border:0;background:none;color:inherit;overflow:visible;
+  left:0;right:0;bottom:calc(anchor(top) + 10px);width:max-content;   /* 菜单贴着图标上沿、始终向上弹出；内容变高时往上长 */
+  justify-self:anchor-center;
+  justify-self:safe anchor-center;
+  position-try-fallbacks:--dock-l,--dock-r;   /* 居中放不下（图标靠边）时贴屏幕边缘 */
 }
-.dock-flyout.is-open{display:block}
+@position-try --dock-l{left:8px;right:auto;justify-self:start}
+@position-try --dock-r{left:auto;right:8px;justify-self:end}
 .dock-flyout .flyout-inner{max-width:220px}
 
 @media (max-width:700px){
@@ -431,12 +438,16 @@ a.stk-i:focus-visible{outline:none}
 }
 .mini-calc__display{
   flex:none;
+  display:flex;flex-direction:column;align-items:flex-end;
   border-radius:10px;
-  padding:10px 12px;
+  padding:8px 12px 10px;
   text-align:right;
   font-size:20px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  overflow:hidden;white-space:nowrap;
+  cursor:pointer;
 }
+.mini-calc__expr{min-height:1.4em;font-size:11px;line-height:1.4;color:var(--text-dim)}
+.mini-calc__value{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .mini-calc__pad{
   flex:1;
   display:grid;
@@ -484,7 +495,7 @@ a.stk-i:focus-visible{outline:none}
   width:var(--cs);height:var(--cs);
   border-radius:50%;
   cursor:pointer;                                       /* 三种模式下点击表盘都有功能 */
-  user-select:none;-webkit-user-select:none;
+  user-select:none;
 }
 .ck-dial:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
 .ck-dial[data-mode="timer"],.ck-dial[data-mode="clock"]{--label-size:max(13px, calc(var(--cs) * .05))}   /* 计时器刻度、数字时间与时钟数字同样大小 */
@@ -530,6 +541,7 @@ a.stk-i:focus-visible{outline:none}
 .ck-hand-timer,.ck-hand-clk{display:none}
 .ck-dial:not([data-mode="weekday"]) #ckWeekdayHand,
 .ck-dial:not([data-mode="weekday"]) #ckDateHand{display:none}
+.ck-dial[data-mode="timer"]{touch-action:none}   /* 计时器模式：触摸拖指针时页面不跟着滚 */
 .ck-dial[data-mode="timer"] #ckTimerHand{display:block}
 .ck-dial[data-mode="clock"] .ck-hand-clk{display:block}
 
@@ -596,7 +608,6 @@ a.stk-i:focus-visible{outline:none}
   width:220px;padding:8px 6px 10px;
   background:var(--popup-bg);
   backdrop-filter:var(--popup-blur);
-  -webkit-backdrop-filter:var(--popup-blur);
   border:1px solid var(--border-strong);border-radius:var(--radius);
 }
 .ck-todo.open{display:block}
@@ -724,7 +735,7 @@ button.net-ico{border:0;background:none;cursor:pointer;font:inherit}   /* 「重
 /* ---------- scratchpad ---------- */
 .scratch-inline{display:flex;flex-direction:column;height:100%}
 .textinput{
-  width:100%;flex:1;min-height:150px;resize:none;
+  width:100%;flex:1 0 auto;min-height:150px;resize:none;field-sizing:content;   /* 高度随内容自动增减 */
   background:transparent;border:none;
   border-radius:10px;padding:10px 12px;color:var(--text-bright);
   font-family:var(--mono);font-size:13px;outline:none;
@@ -732,7 +743,6 @@ button.net-ico{border:0;background:none;cursor:pointer;font:inherit}   /* 「重
 /* 文字框卡片左上角的标签页：点击切换，× 关闭，+ 新建，双击标题重命名 */
 .tabbar{display:flex;align-items:center;gap:2px;margin-bottom:4px}
 .tabs{display:flex;align-items:center;gap:2px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
 .tab{
   display:flex;align-items:center;gap:2px;flex:none;max-width:9em;
   padding:2px 4px 2px 8px;border-radius:6px;
@@ -791,11 +801,11 @@ button.net-ico{border:0;background:none;cursor:pointer;font:inherit}   /* 「重
 .file-x:hover,.file-x:focus-visible{opacity:1;color:var(--accent-2);background:var(--surface-hover);outline:none}
 .scratch-inline.is-drop{outline:1px dashed var(--accent);outline-offset:-3px;border-radius:10px;background:var(--accent-glow)}
 .clip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.clip button{
-  padding:6px 10px;border-radius:8px;background:var(--surface-hover);
+.clip :is(button,a){
+  padding:6px 10px;text-decoration:none;border-radius:8px;background:var(--surface-hover);
   color:var(--text);border:1px dashed var(--border-strong);font-size:12px;
 }
-.clip button:hover{color:var(--accent-2);border-color:var(--accent)}
+.clip :is(button,a):hover{color:var(--accent-2);border-color:var(--accent)}
 .clip button:disabled{opacity:.55;cursor:default;color:var(--text-dim);border-color:var(--border-strong)}
 
 /* ---------- Favorites（可自行增删的收藏夹，数据存浏览器 localStorage） ---------- */
@@ -861,7 +871,7 @@ button.net-ico{border:0;background:none;cursor:pointer;font:inherit}   /* 「重
 
 /* ---------- 设置窗口 ---------- */
 .st-panel{max-width:520px}
-.st-body{height:min(680px,calc(90vh - 130px));overflow-y:auto;padding:14px 20px 20px;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}   /* 固定高度：切换选项卡时窗口不会忽大忽小 */
+.st-body{height:min(680px,calc(90dvh - 130px));overflow-y:auto;padding:14px 20px 20px;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}   /* 固定高度：切换选项卡时窗口不会忽大忽小 */
 .st-tabs{flex:none;display:flex;gap:2px;padding:0 14px}
 .st-tab{
   padding:10px 12px 9px;background:none;border:none;border-bottom:2px solid transparent;
@@ -934,20 +944,24 @@ button.net-ico{border:0;background:none;cursor:pointer;font:inherit}   /* 「重
 .st-foot{display:flex;justify-content:flex-end}
 
 /* ---------- 弹层通用样式（设置窗口、引擎选择）；想法列表的条目样式也在这一段 ---------- */
-.th-overlay{
-  display:none;position:fixed;inset:0;z-index:150;
-  background:rgba(6,6,7,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  align-items:center;justify-content:center;padding:6vh 5vw;
-}
-.th-overlay.show{display:flex}
 @keyframes thRise{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+/* 原生 <dialog>：模态、焦点陷阱、Esc、点遮罩关闭（closedby="any"）都由浏览器处理 */
 .th-panel{
-  width:100%;max-width:640px;max-height:90vh;
-  display:flex;flex-direction:column;
+  width:calc(100% - 10vw);max-width:640px;max-height:90dvh;margin:auto;padding:0;
+  display:none;flex-direction:column;
   border:1px solid var(--border-strong);border-radius:18px;
+  background:transparent;color:inherit;
   overflow:hidden;
-  animation:thRise .22s cubic-bezier(.2,.8,.3,1);
 }
+.th-panel[open]{display:flex;animation:thRise .22s cubic-bezier(.2,.8,.3,1)}
+.th-panel::backdrop{background:rgba(6,6,7,.72);backdrop-filter:blur(6px)}
+/* 确认框（askConfirm） */
+.cf-panel{max-width:340px;background:rgba(14,12,10,.94)}
+.cf-msg{margin:0;padding:20px 22px 12px;font-size:14px;line-height:1.7;color:var(--text)}
+.cf-actions{display:flex;justify-content:flex-end;gap:8px;padding:6px 18px 16px}
+.cf-btn{padding:6px 14px;border-radius:8px;background:var(--surface-hover);color:var(--text);border:1px dashed var(--border-strong);font-size:12px;cursor:pointer}
+.cf-btn:hover{color:var(--accent-2);border-color:var(--accent)}
+.cf-ok{border-style:solid;border-color:var(--accent);color:var(--accent-2)}
 .th-head{
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
   padding:16px 20px 12px;border-bottom:1px dashed var(--border);
@@ -1014,13 +1028,13 @@ button.net-ico{border:0;background:none;cursor:pointer;font:inherit}   /* 「重
   border:1px solid var(--border);border-radius:10px;background:transparent;
   transition:border-color .15s,background .15s,opacity .15s;
 }
-.th-item[data-edit-id]{cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.th-item.is-editing{cursor:text;-webkit-user-select:text;user-select:text;border-color:var(--accent);background:var(--accent-glow)}
+.th-item[data-edit-id]{cursor:pointer;user-select:none}
+.th-item.is-editing{cursor:text;user-select:text;border-color:var(--accent);background:var(--accent-glow)}
 .th-inline{
-  display:block;width:100%;box-sizing:border-box;margin:0;padding:0;resize:none;overflow:hidden;
+  display:block;width:100%;box-sizing:border-box;margin:0;padding:0;resize:none;overflow:hidden;field-sizing:content;
   background:transparent;border:none;outline:none;
   color:var(--text-bright);font-family:var(--sans);font-size:14px;line-height:1.5;
-  -webkit-user-select:text;user-select:text;
+  user-select:text;
 }
 .th-item:hover{border-color:var(--border-strong)}
 .th-item.done{opacity:.5}
@@ -1056,8 +1070,7 @@ button.net-ico{border:0;background:none;cursor:pointer;font:inherit}   /* 「重
 }
 .th-del:hover{opacity:1;color:var(--accent)}
 .th-empty{list-style:none;font-size:13px;color:var(--text-dim);padding:14px 0;text-align:center}
-.ek-overlay{z-index:165}
-.ek-panel{max-width:372px;max-height:86vh}
+.ek-panel{max-width:372px;max-height:86dvh}
 .ek-head{
   display:flex;align-items:center;justify-content:flex-start;gap:8px;
   padding:20px 18px 12px;border-bottom:1px dashed var(--border);
@@ -1080,7 +1093,7 @@ button.net-ico{border:0;background:none;cursor:pointer;font:inherit}   /* 「重
 }
 /* 添加成功的提示 */
 .th-toast{
-  position:fixed;left:50%;bottom:78px;z-index:170;
+  position:fixed;left:50%;bottom:78px;top:auto;right:auto;margin:0;width:max-content;height:auto;overflow:visible;
   transform:translate(-50%,10px);opacity:0;pointer-events:none;
   background:rgba(18,18,18,.92);border:1px solid var(--border-strong);
   color:var(--accent-2);font-family:var(--mono);font-size:12.5px;
@@ -1107,7 +1120,7 @@ html[data-theme="cyber"]{
   --text:#c9d4e8;--text-dim:#6f7a99;--text-bright:#f4f7ff;
   --accent:#fcee0a;--accent-2:#fff36b;--accent-glow:rgba(252,238,10,.14);
   --radius:3px;
-  --card-rgb:20,10,38;
+  --card-color:#140a26;
   background-color:#0a0614;
   background-image:radial-gradient(900px 520px at 85% -8%,rgba(255,42,109,.16),transparent 62%),radial-gradient(760px 520px at 8% 105%,rgba(0,240,255,.12),transparent 65%);
 }
@@ -1126,7 +1139,7 @@ html[data-theme="neon"]{
   --border-strong:rgba(255,79,216,.7);
   --text:#e6dcff;--text-dim:#8a7fb0;--text-bright:#ffffff;
   --accent:#ff4fd8;--accent-2:#7df9ff;--accent-glow:rgba(255,79,216,.2);
-  --card-rgb:10,6,22;
+  --card-color:#0a0616;
   background-color:#07040f;
   background-image:radial-gradient(900px 560px at 82% -8%,rgba(255,79,216,.14),transparent 62%),radial-gradient(760px 540px at 8% 105%,rgba(125,249,255,.1),transparent 65%);
 }
@@ -1144,7 +1157,6 @@ html[data-theme="neon"] .dock{box-shadow:0 0 16px rgba(255,79,216,.18)}
 html.glass .module::after,html.glass .search::after{
   content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
   backdrop-filter:blur(var(--glass-blur,14px)) saturate(140%);
-  -webkit-backdrop-filter:blur(var(--glass-blur,14px)) saturate(140%);
 }
 html.glass .search{isolation:isolate}
 html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
@@ -1185,8 +1197,7 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
 }
 
 @media (max-width:600px){
-  .th-overlay{padding:3vh 3vw}
-  .th-panel{max-height:94vh}
+  .th-panel{width:calc(100% - 6vw);max-height:94dvh}
   .th-inline,.th-foot input{font-size:16px}   /* 防止 iOS 聚焦时自动放大页面 */
 }
 </style>
@@ -1199,8 +1210,8 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
   <div class="topbar__inner">
     <form class="search" onsubmit="event.preventDefault();searchGo();return false;">
       <div class="search__engine">
-        <button type="button" class="search__prompt" id="engine-btn" aria-label="选择搜索引擎" aria-expanded="false">❯</button>
-        <div class="search__menu" id="engine-menu" role="listbox"></div>
+        <button type="button" class="search__prompt" id="engine-btn" aria-label="选择搜索引擎" popovertarget="engine-menu">❯</button>
+        <div class="search__menu" id="engine-menu" role="listbox" popover></div>
       </div>
       <input type="text" id="Searchbox" autofocus enterkeyhint="search" inputmode="search">
       <button type="button" class="search__clear" id="searchClear" aria-label="清空搜索框" title="清空"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1350,16 +1361,16 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
     <textarea class="textinput" id="bar" placeholder=">_"></textarea>
     <div class="files" id="fileStrip" aria-label="附件"></div>
     <div class="clip">
-      <button onclick="cutScratch()">剪切</button>
-      <button id="translateBtn" onclick="translateText()">翻译</button>
+      <button type="button" id="cutBtn">剪切</button>
+      <button type="button" id="translateBtn" title="翻译（文字框内 Alt+T）">翻译</button>
       <button type="button" id="calcOpenBtn">计算</button>
-      <button type="button" id="thoughtChip">想法</button>
-      <button onclick="location.href='tools/snote.html'">便笺</button>
-      <button onclick="location.href='./notepad'">更多</button>
+      <button type="button" id="thoughtChip" title="文字框有内容：加入想法（Ctrl+Enter）；为空：打开想法">想法</button>
+      <a href="tools/snote.html">便笺</a>
+      <a href="./notepad">更多</a>
     </div>
   </div>
   <div class="mini-calc">
-    <div class="mini-calc__display" id="calcDisplay">0</div>
+    <div class="mini-calc__display" id="calcDisplay" title="点击复制结果"><span class="mini-calc__expr" id="calcExpr"></span><span class="mini-calc__value" id="calcValue">0</span></div>
     <div class="mini-calc__pad" id="calcPad">
       <button type="button" class="calc-btn calc-btn--op" data-action="clear">C</button>
       <button type="button" class="calc-btn calc-btn--op" data-action="sign">±</button>
@@ -1377,7 +1388,7 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
       <button type="button" class="calc-btn" data-value="2">2</button>
       <button type="button" class="calc-btn" data-value="3">3</button>
       <button type="button" class="calc-btn calc-btn--op" data-value="+">+</button>
-      <button type="button" class="calc-btn calc-btn--op" data-action="back" title="返回文字框" aria-label="返回文字框">↵</button>
+      <button type="button" class="calc-btn calc-btn--op" data-action="back" title="返回文字框" aria-label="返回文字框">✎</button>
       <button type="button" class="calc-btn" data-value="0">0</button>
       <button type="button" class="calc-btn" data-value=".">.</button>
       <button type="button" class="calc-btn calc-btn--eq" data-action="equals">=</button>
@@ -1516,12 +1527,12 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
   </li>
 
   <li class="dock-item dock-item--scroll">
-    <a href="#top" aria-label="回到顶部并聚焦搜索框" onclick="setTimeout(()=>document.getElementById('Searchbox')?.focus(),50)">
+    <a href="#top" id="goTop" aria-label="回到顶部并聚焦搜索框">
       <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
     </a>
   </li>
   <li class="dock-item dock-item--scroll">
-    <a href="#" aria-label="回到最底部" onclick="event.preventDefault();window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})">
+    <a href="#bottom" id="goBottom" aria-label="回到最底部">
       <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
     </a>
   </li>
@@ -1534,11 +1545,10 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
   <input class="ck-todo-input" id="ckTodoInput" type="text" maxlength="100" placeholder="+" aria-label="添加待办，回车确认" autocomplete="off">
 </div>
 
-<div class="th-overlay" id="settingsOverlay">
-  <div class="th-panel st-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+<dialog class="th-panel st-panel" id="settingsOverlay" aria-labelledby="settingsTitle" closedby="any">
     <header class="th-head">
       <h2 class="th-title" id="settingsTitle">设置</h2>
-      <div class="th-tools"><button type="button" class="th-x" id="settingsClose" aria-label="关闭">✕</button></div>
+      <div class="th-tools"><button type="button" class="th-x" id="settingsClose" aria-label="关闭" autofocus>✕</button></div>
     </header>
     <div class="st-tabs" role="tablist" id="stTabs">
       <button type="button" class="st-tab" role="tab" id="stTab-theme" data-pane="theme" aria-controls="stPane-theme" aria-selected="true">主题</button>
@@ -1619,6 +1629,8 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
         <div class="st-keys-row"><span><kbd>右键</kbd><kbd>×</kbd></span><span>锁定 / 解锁标签页：锁定后 × 变成锁图标，点不掉，避免误关</span></div>
         <div class="st-keys-row"><span><kbd>拖入文件</kbd></span><span>拖进文字框：上传到 WebDAV，附在当前标签页下</span></div>
         <div class="st-keys-row"><span><kbd>滚轮</kbd></span><span>标签太多时，在标签条上横向滚动</span></div>
+        <div class="st-keys-row"><span><kbd>Ctrl/⌘</kbd><kbd>Enter</kbd></span><span>文字框内：把文字加入想法并清空文字框</span></div>
+        <div class="st-keys-row"><span><kbd>Alt</kbd><kbd>T</kbd></span><span>文字框内：翻译（中文 ⇄ 英文）</span></div>
         <div class="st-keys-row"><span><kbd>Enter</kbd></span><span>想法面底部输入框：添加想法</span></div>
         <div class="st-keys-row"><span><kbd>Enter</kbd></span><span>编辑想法条目：保存（Shift + Enter 换行）</span></div>
         <div class="st-keys-row"><span><kbd>Esc</kbd></span><span>编辑想法条目：放弃修改</span></div>
@@ -1639,18 +1651,15 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
       </section>
       </div>
     </div>
-  </div>
-</div>
-<div class="th-toast" id="thoughtToast" role="status" aria-live="polite"></div>
-<div class="th-overlay ek-overlay" id="enginePicker">
-  <div class="th-panel ek-panel" role="dialog" aria-modal="true" aria-label="选择搜索引擎">
+</dialog>
+<div class="th-toast" id="thoughtToast" role="status" aria-live="polite" popover="manual"></div>
+<dialog class="th-panel ek-panel" id="enginePicker" aria-label="选择搜索引擎" closedby="any">
     <header class="ek-head">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <span class="ek-hint" id="enginePickerHint"></span>
     </header>
     <div class="ek-list" id="enginePickerList"></div>
-  </div>
-</div>
+</dialog>
 
 <script>
 /* 目录
@@ -1679,14 +1688,37 @@ const SyncData = {
 };
 
 // 底部居中的短提示
-let toastTimer = null;
+// popover 在顶层显示，弹着模态窗（设置、确认）时提示也不会被盖住
+let toastTimer = null, toastHide = null;
 function showToast(msg, ms = 1400){
   const el = document.getElementById('thoughtToast');
   if(!el) return;
   el.textContent = msg;
+  clearTimeout(toastTimer); clearTimeout(toastHide);
+  if(el.matches(':popover-open')) el.hidePopover();
+  el.showPopover();
+  void el.offsetWidth;
   el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+    toastHide = setTimeout(() => { if(el.matches(':popover-open')) el.hidePopover(); }, 220);
+  }, ms);
+}
+
+// 确认框：原生 <dialog>，代替 confirm()
+function askConfirm(msg, okText = '继续'){
+  return new Promise(resolve => {
+    const d = document.createElement('dialog');
+    d.className = 'th-panel cf-panel';
+    d.setAttribute('closedby', 'any');
+    d.innerHTML = '<p class="cf-msg"></p><div class="cf-actions"><button type="button" class="cf-btn" value="cancel">取消</button><button type="button" class="cf-btn cf-ok" value="ok" autofocus></button></div>';
+    d.querySelector('.cf-msg').textContent = msg;
+    d.querySelector('.cf-ok').textContent = okText;
+    d.addEventListener('click', e => { const b = e.target.closest('.cf-btn'); if(b) d.close(b.value); });
+    d.addEventListener('close', () => { resolve(d.returnValue === 'ok'); d.remove(); });
+    document.body.append(d);
+    d.showModal();
+  });
 }
 
 // ============================================================
@@ -1940,6 +1972,7 @@ const NavSearch = (function(){
   const panel = document.createElement('div');
   panel.className = 'navres';
   panel.setAttribute('role', 'listbox');
+  panel.setAttribute('popover', 'manual');   // 顶层显示，由搜索框的输入驱动开关（不抢搜索框焦点）
   panel.tabIndex = -1;
   document.body.appendChild(panel);
 
@@ -1950,15 +1983,10 @@ const NavSearch = (function(){
     const m = /^\s*(n|a|c|p|网站|软件|命令|提示词)\s([\s\S]*)$/i.exec(box.value);
     return m ? { key: PREFIX[m[1].toLowerCase()], q: m[2].trim() } : null;
   }
-  const isOpen = () => panel.classList.contains('is-open');
-  function place(){
-    const r = box.closest('.search').getBoundingClientRect();
-    panel.style.left = r.left + 'px';
-    panel.style.top = (r.bottom + 8) + 'px';
-    panel.style.width = r.width + 'px';
-  }
+  const isOpen = () => panel.matches(':popover-open');
+  const show = () => { if (!isOpen()) panel.showPopover(); };   // 位置由 CSS 锚点定位（贴着搜索框、同宽）
   function hide(){
-    panel.classList.remove('is-open');
+    if (isOpen()) panel.hidePopover();
     document.body.classList.remove('navres-open');
     results = []; idx = -1;
     cache = {};
@@ -1988,8 +2016,7 @@ const NavSearch = (function(){
       }).join('') +
         `<div class="navres__foot">${LABEL[curKey]} · ${results.length} 条 · ↑↓ 选择 · ${isCmd ? 'Enter 复制命令' : curKey === 'prompt' ? 'Enter 复制提示词' : 'Enter 打开'}${curKey === 'app' ? ' · 点图标直达' : ''} · Esc 关闭</div>`;
     }
-    place();
-    panel.classList.add('is-open');
+    show();
     document.body.classList.add('navres-open');
   }
 
@@ -2005,7 +2032,7 @@ const NavSearch = (function(){
     catch (e) {
       if (!same(parseQuery(), p)) return;
       panel.innerHTML = `<div class="navres__msg">读取 ${SOURCES[p.key].file.replace('./', '')} 失败：${escapeHtml(e.message)}</div>`;
-      place(); panel.classList.add('is-open');
+      show();
       document.body.classList.add('navres-open');
       return;
     }
@@ -2022,17 +2049,9 @@ const NavSearch = (function(){
     window.open(u, '_blank', 'noopener');
   }
   // 点条目：有链接开第一个；没有链接的条目（app 里只有说明的）打开对应的整理页
-  // 命令（c）/ 提示词（p）：复制到剪贴板。局域网 http 访问不是安全上下文，没有 navigator.clipboard，退回 execCommand
+  // 命令（c）/ 提示词（p）：复制到剪贴板（Clipboard API，仅 https）
   async function copyText(t){
-    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch (e) {}
-    const ta = document.createElement('textarea');
-    ta.value = t; ta.setAttribute('readonly', '');
-    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
-    document.body.appendChild(ta); ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) {}
-    ta.remove(); box.focus();
-    return ok;
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; }
   }
   const openEntry = async e => {
     if (curKey === 'cmd') {
@@ -2108,7 +2127,6 @@ const NavSearch = (function(){
   document.addEventListener('click', e => {
     if (isOpen() && !e.target.closest('.navres') && !e.target.closest('.search')) hide();
   });
-  window.addEventListener('resize', () => { if (isOpen()) place(); });
 
   return { enter, hide, openIndex };
 })();
@@ -2149,15 +2167,6 @@ function selectEngineAndGo(id){
   let focusIdx = -1;
   menu.setAttribute('tabindex', '-1');
 
-  const place = () => {
-    const r = btn.getBoundingClientRect();
-    const mw = menu.offsetWidth || 90;
-    let left = r.left;
-    left = Math.max(8, Math.min(left, window.innerWidth - mw - 8));
-    const top = r.bottom + 10;
-    menu.style.left = left + 'px';
-    menu.style.top = top + 'px';
-  };
   const setKbFocus = (idx) => {
     options.forEach(o => o.classList.remove('is-kb-focus'));
     if (idx < 0 || idx >= options.length) return;
@@ -2165,18 +2174,16 @@ function selectEngineAndGo(id){
     options[idx].classList.add('is-kb-focus');
     options[idx].scrollIntoView({ block: 'nearest' });
   };
-  const close = () => {
-    menu.classList.remove('is-open');
-    btn.classList.remove('is-open');
-    btn.setAttribute('aria-expanded', 'false');
-    focusIdx = -1;
-    options.forEach(o => o.classList.remove('is-kb-focus'));
-  };
+  const isOpen = () => menu.matches(':popover-open');
+  const close = () => { if (isOpen()) menu.hidePopover(); };
+  // 开关状态统一由 toggle 事件同步（点按钮、点外面、Esc 都会走到这里）；点按钮由 popovertarget 切换，点外面 / Esc 由浏览器收起
+  menu.addEventListener('toggle', (e) => {
+    const on = e.newState === 'open';
+    btn.classList.toggle('is-open', on);
+    if (!on) { focusIdx = -1; options.forEach(o => o.classList.remove('is-kb-focus')); }
+  });
   const open = (withFocus) => {
-    menu.classList.add('is-open');
-    place();
-    btn.classList.add('is-open');
-    btn.setAttribute('aria-expanded', 'true');
+    if (!isOpen()) menu.showPopover();
     if (withFocus) {
       const active = options.findIndex(o => o.classList.contains('is-active'));
       focusIdx = active >= 0 ? active : 0;
@@ -2189,33 +2196,25 @@ function selectEngineAndGo(id){
     selectEngineAndGo(opt.dataset.engine);
   };
 
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    menu.classList.contains('is-open') ? close() : open(false);
-  });
   options.forEach(opt => {
     opt.addEventListener('click', (e) => {
       e.stopPropagation();
       selectEngine(opt);
     });
   });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.search__engine') && !e.target.closest('#engine-menu')) close();
-  });
-  window.addEventListener('resize', close);
 
   // 键盘导航
   btn.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
       e.preventDefault();
-      if (!menu.classList.contains('is-open')) open(true);
+      if (!isOpen()) open(true);
       else { setKbFocus(0); menu.focus({ preventScroll: true }); }
     } else if (e.key === 'Escape') {
       close();
     }
   });
   menu.addEventListener('keydown', (e) => {
-    if (!menu.classList.contains('is-open')) return;
+    if (!isOpen()) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setKbFocus((focusIdx + 1) % options.length);
@@ -2242,6 +2241,7 @@ function selectEngineAndGo(id){
 // 按 / 聚焦搜索框（不在输入框/可编辑元素内时）
 document.addEventListener('keydown', (e) => {
   if (e.key !== '/') return;
+  if (document.getElementById('padModule')?.classList.contains('is-calc')) return;   // 计算器打开时 / 是除号
   const tag = (e.target.tagName || '').toLowerCase();
   const editable = e.target.isContentEditable || tag === 'input' || tag === 'textarea' || tag === 'select';
   if (editable) return;
@@ -2264,46 +2264,28 @@ document.addEventListener('click', (e) => {
   if(!e.target.closest('.chip-group')) clearFlyoutState();
 });
 
-// Dock flyouts: moved out to <body> and positioned with getBoundingClientRect,
-// so they're never clipped by the dock's own box.
+// Dock flyouts：popover="auto"（顶层显示，点外面 / Esc 自动收起，同时只开一个），
+// 用 CSS 锚点定位贴着各自的图标，所以不会被 dock 自己的盒子裁掉，也不用手算位置。
 function setupDockFlyouts(){
-  const closeFlyouts = (except) => document.querySelectorAll('.dock-flyout.is-open').forEach(f => { if (f !== except) f.classList.remove('is-open'); });
+  let n = 0;
   document.querySelectorAll('.dock-item').forEach(item => {
     const trigger = item.querySelector(':scope > a, :scope > button');
     const flyout = item.querySelector(':scope > .flyout');
     if(!trigger || !flyout) return;
     document.body.appendChild(flyout);
     item.dataset.fly = '1';
-    // 菜单贴着图标上沿、始终向上弹出：用 bottom 定位，这样内容后到、菜单变高时是往上长，不会压到 dock 上
-    const place = () => {
-      const r = trigger.getBoundingClientRect();
-      const fw = flyout.offsetWidth || 160;
-      const fh = flyout.offsetHeight || 40;
-      let left = r.left + r.width / 2 - fw / 2; // centered over the icon
-      left = Math.max(8, Math.min(left, window.innerWidth - fw - 8));
-      flyout.style.left = left + 'px';
-      if(r.top - fh - 10 < 8){ flyout.style.top = '8px'; flyout.style.bottom = 'auto'; }   // 比上方空间还高：贴着顶部
-      else { flyout.style.top = 'auto'; flyout.style.bottom = (document.documentElement.clientHeight - r.top + 10) + 'px'; }
-    };
-    // 菜单里的信息是打开后才获取回来的（宽高会变）：尺寸一变就重新定位
-    if(window.ResizeObserver) new ResizeObserver(() => { if(flyout.classList.contains('is-open')) place(); }).observe(flyout);
-    const open = () => {
-      closeFlyouts(flyout);
-      flyout.classList.add('is-open');
-      place();
-      flyout.dispatchEvent(new Event('dockopen'));
-    };
+    const name = '--dock-' + (++n);
+    trigger.style.anchorName = name;
+    flyout.style.positionAnchor = name;
+    flyout.setAttribute('popover', '');
+    // 菜单里的信息是打开后才获取回来的（宽高会变）：菜单从下沿向上长，不需要重新定位
+    flyout.addEventListener('toggle', e => { if(e.newState === 'open') flyout.dispatchEvent(new Event('dockopen')); });
     // 桌面与手机统一：只在点击按钮时弹出 / 收起，点其它地方收回（不再有悬停弹出）
     trigger.addEventListener('click', (e) => {
       e.preventDefault();
-      flyout.classList.contains('is-open') ? flyout.classList.remove('is-open') : open();
+      flyout.togglePopover({ source: trigger });
     });
   });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.dock-flyout') && !e.target.closest('.dock-item[data-fly]')) closeFlyouts();
-  });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFlyouts(); });
-  window.addEventListener('resize', () => closeFlyouts());
 }
 setupDockFlyouts();
 
@@ -2311,15 +2293,6 @@ setupDockFlyouts();
 (function setupTouchFlyouts(){
   const touchOnly = window.matchMedia('(hover:none)');
   const ARROW_W = 34;   // 条目右侧这么宽的区域算「箭头区」，与 CSS 里分隔线/箭头的位置对应
-  // 子菜单靠右的条目容易超出屏幕：展开后量一下，超出就向左挪回来
-  const keepInViewport = group => {
-    const fly = group.querySelector(':scope > .flyout');
-    const inner = fly && fly.querySelector('.flyout-inner');
-    if (!inner) return;
-    fly.style.left = '';
-    const over = inner.getBoundingClientRect().right - (window.innerWidth - 8);
-    if (over > 0) fly.style.left = -over + 'px';
-  };
   window.addEventListener('click', e => {
     if (!touchOnly.matches) return;
     const chip = e.target.closest('.chip-group > .chip');
@@ -2329,7 +2302,7 @@ setupDockFlyouts();
     e.preventDefault(); e.stopPropagation();
     const group = chip.parentElement, wasOpen = group.classList.contains('is-open');
     clearFlyoutState();
-    if (!wasOpen) { group.classList.add('is-open'); keepInViewport(group); }
+    if (!wasOpen) group.classList.add('is-open');
     chip.blur();
   }, true);
 })();
@@ -2413,10 +2386,7 @@ setupDockFlyouts();
   // ── 请求数据：缓存没过期直接用；过期了先显示旧数据再刷新；失败且没有旧数据时提示失败，点一下重试 ──
   // 请求 10 秒没回应就放弃（接口服务器在欧美，网络不通时请求会一直挂着，不设超时就永远停在「加载中」）
   async function fetchWeather(){
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), TIMEOUT);
-    try{
-      const res = await fetch('https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({
+    const res = await fetch('https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({
         latitude: CITY.lat,
         longitude: CITY.lon,
         current: 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day',
@@ -2424,12 +2394,9 @@ setupDockFlyouts();
         wind_speed_unit: 'ms',
         timezone: 'Asia/Shanghai',
         forecast_days: 6
-      }), { signal: ctrl.signal });
-      if(!res.ok) throw new Error('HTTP ' + res.status);
-      return await res.json();
-    }finally{
-      clearTimeout(timer);
-    }
+      }), { signal: AbortSignal.timeout(TIMEOUT) });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
   }
 
   let loading = false;
@@ -2663,80 +2630,153 @@ setupDockFlyouts();
   });
 })();
 
-// 文字框卡片的另一面：迷你计算器（「计算」按钮切换进来，↵ 切换回文字框，所在面记在 localStorage）
+// 文字框卡片的另一面：迷你计算器（「计算」按钮切换进来，✎ 切换回文字框）。
+// 支持键盘：数字 / 小数点 / + - * /（x 也是乘）/ % ，Enter 或 = 计算，Backspace 退格，Esc / Delete / C 清除；点结果区复制结果。
 (function setupMiniCalc(){
-  const display = document.getElementById('calcDisplay');
-  const pad = document.getElementById('calcPad');
-  const padModule = document.getElementById('padModule');
-  const openBtn = document.getElementById('calcOpenBtn');
-  if(!display || !pad || !padModule || !openBtn) return;
+  const $c = (id) => document.getElementById(id);
+  const display = $c('calcDisplay'), valueEl = $c('calcValue'), exprEl = $c('calcExpr');
+  const pad = $c('calcPad'), padModule = $c('padModule'), openBtn = $c('calcOpenBtn');
+  if(!display || !valueEl || !exprEl || !pad || !padModule || !openBtn) return;
 
   // 文字框 ⇄ 计算器 不记录状态：每次打开页面都默认显示文字框
   const setView = (calc) => padModule.classList.toggle('is-calc', calc);
-  openBtn.addEventListener('click', () => setView(true));
+  openBtn.addEventListener('click', () => { setView(true); document.activeElement?.blur(); });   // 让键盘输入直接进计算器，而不是搜索框
   try{ localStorage.removeItem('xyz.pad.v1'); }catch(e){}   // 清掉旧版本留下的记录
 
-  let current = '0';
-  let previous = null;
+  const SYM = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+  const MAX_DIGITS = 15;
+  let current = '0';       // 正在输入 / 显示的数
+  let previous = null;     // 运算符左边的数
   let operator = null;
-  let justEvaluated = false;
+  let fresh = false;       // 刚算完或刚选了运算符：下一个数字会覆盖 current
+  let error = false;
+  let last = null;         // 最近一次运算（运算符 + 右操作数），连按 = 时重复
+  let exprText = '';       // 上一行小字：算式
 
-  const render = () => { display.textContent = current; };
+  const fmt = (n) => String(Number(n.toPrecision(12)));   // 去掉 0.1+0.2 这类浮点尾巴，又不会像四舍五入到固定位数那样吞掉很小的数
+  const render = () => {
+    valueEl.textContent = current;
+    exprEl.textContent = error ? '' : operator ? `${previous} ${SYM[operator]}` : exprText;
+  };
+  const compute = (a, op, b) => {
+    switch(op){
+      case '+': return a + b;
+      case '-': return a - b;
+      case '*': return a * b;
+      case '/': return b === 0 ? null : a / b;
+    }
+  };
+  const fail = () => {
+    current = '不能除以 0'; error = true;
+    previous = operator = last = null; exprText = ''; fresh = true;
+    render();
+  };
+  const clearAll = () => {
+    current = '0'; previous = operator = last = null; exprText = ''; fresh = error = false;
+    render();
+  };
 
   const inputDigit = (d) => {
-    if(justEvaluated){ current = '0'; justEvaluated = false; }
+    if(error) clearAll();
+    if(fresh){ current = '0'; fresh = false; exprText = ''; }
     if(d === '.' && current.includes('.')) return;
+    if(current.replace(/[-.]/g, '').length >= MAX_DIGITS) return;
     current = (current === '0' && d !== '.') ? d : current + d;
     render();
   };
 
   const evaluate = () => {
-    if(operator === null || previous === null) return;
-    const a = parseFloat(previous);
-    const b = parseFloat(current);
-    let result = 0;
-    switch(operator){
-      case '+': result = a + b; break;
-      case '-': result = a - b; break;
-      case '*': result = a * b; break;
-      case '/': result = b === 0 ? 0 : a / b; break;
-    }
-    current = String(Math.round(result * 1e10) / 1e10);
-    operator = null;
-    previous = null;
-    justEvaluated = true;
+    if(error) return;
+    let a, op, b;
+    if(operator !== null){                       // 正常：previous op current（"5 + =" 按 5 + 5 算）
+      a = parseFloat(previous); op = operator; b = parseFloat(current);
+    } else if(last){                             // 连按 =：用上一次的运算再来一次
+      a = parseFloat(current); ({ op, b } = last);
+    } else return;
+    const r = compute(a, op, b);
+    if(r === null) return fail();
+    exprText = `${fmt(a)} ${SYM[op]} ${fmt(b)} =`;
+    last = { op, b };
+    current = fmt(r);
+    previous = operator = null;
+    fresh = true;
     render();
   };
 
   const chooseOperator = (op) => {
-    if(operator && !justEvaluated) evaluate();
+    if(error) return;
+    if(operator && fresh){ operator = op; render(); return; }   // 连按两个运算符：换成后一个，而不是多算一步
+    if(operator){                                               // 3 + 4 再按 ×：先算出 7
+      const r = compute(parseFloat(previous), operator, parseFloat(current));
+      if(r === null) return fail();
+      current = fmt(r);
+    }
     previous = current;
     operator = op;
-    justEvaluated = false;
-    current = '0';
-  };
-
-  const clearAll = () => {
-    current = '0'; previous = null; operator = null; justEvaluated = false;
+    last = null;
+    exprText = '';
+    fresh = true;
     render();
   };
-  const toggleSign = () => { current = String(parseFloat(current) * -1); render(); };
-  const percent = () => { current = String(parseFloat(current) / 100); render(); };
+
+  const backspace = () => {
+    if(error) return clearAll();
+    if(fresh) return;                                           // 结果 / 刚选完运算符时不退格
+    current = current.length > 1 ? current.slice(0, -1) : '0';
+    if(current === '-') current = '0';
+    render();
+  };
+  const toggleSign = () => {
+    if(error || current === '0') return;
+    current = current.startsWith('-') ? current.slice(1) : '-' + current;
+    render();
+  };
+  const percent = () => {
+    if(error) return;
+    current = fmt(parseFloat(current) / 100);
+    render();
+  };
+
+  const press = (value, action) => {
+    if(value !== undefined){
+      if(['+','-','*','/'].includes(value)) chooseOperator(value);
+      else inputDigit(value);
+    } else if(action === 'clear') clearAll();
+    else if(action === 'sign') toggleSign();
+    else if(action === 'percent') percent();
+    else if(action === 'equals') evaluate();
+    else if(action === 'back') setView(false);
+  };
 
   pad.addEventListener('click', (e) => {
     const btn = e.target.closest('.calc-btn');
     if(!btn) return;
-    const { value, action } = btn.dataset;
-    if(value !== undefined){
-      if(['+','-','*','/'].includes(value)) chooseOperator(value);
-      else inputDigit(value);
-    } else if(action){
-      if(action === 'clear') clearAll();
-      else if(action === 'sign') toggleSign();
-      else if(action === 'percent') percent();
-      else if(action === 'equals') evaluate();
-      else if(action === 'back') setView(false);
-    }
+    press(btn.dataset.value, btn.dataset.action);
+    if(e.detail > 0) btn.blur();     // 鼠标点过之后不要留着焦点：否则按 Enter 会再点一次这个按钮，而不是计算
+  });
+
+  display.addEventListener('click', async () => {
+    if(error) return;
+    try{ await navigator.clipboard.writeText(current); showToast('已复制 ' + current); }catch(e){}
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(!padModule.classList.contains('is-calc')) return;
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if(t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName)) return;
+    if(document.querySelector('dialog[open]')) return;
+    const k = e.key;
+    if(/^[0-9]$/.test(k)) inputDigit(k);
+    else if(k === '.' || k === ',') inputDigit('.');
+    else if(k === '+' || k === '-' || k === '*' || k === '/') chooseOperator(k);
+    else if(k === 'x' || k === 'X') chooseOperator('*');
+    else if(k === 'Enter' || k === '=') evaluate();
+    else if(k === 'Backspace') backspace();
+    else if(k === 'Escape' || k === 'Delete' || k === 'c' || k === 'C') clearAll();
+    else if(k === '%') percent();
+    else return;
+    e.preventDefault();     // 同时拦住焦点按钮的 Enter / 空格激活
   });
 
   render();
@@ -3237,7 +3277,7 @@ setupDockFlyouts();
   //  · 分针 1 分钟一格，转过 12 点方向时小时自动进 / 退一格（最长 24 小时），超过 1 小时盘面自动换成 24 小时盘面；
   //  · 小时针（24 小时盘面里）1 小时一格，只改小时、保留分钟；两根重叠时，按在小时针长度以内抓小时针，再往外抓分针。
   // 只在按住指针时才接管触摸，其它地方照常滚动页面；没有移动的轻点不受影响（仍是点表盘开始 / 暂停）。
-  let drag = null, dragMouse = false, noClickUntil = 0;
+  let drag = null, noClickUntil = 0;
   const dialPoint = (cx, cy) => {
     const r = dial.getBoundingClientRect();
     const dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
@@ -3275,24 +3315,20 @@ setupDockFlyouts();
     adjustTo((drag.hours * 60 + drag.last) * 60);                      // 范围（0–24 小时）由 setSeconds 限定
     return true;
   }
-  const endDrag = (e) => {
-    if(drag && drag.moved){
-      noClickUntil = Date.now() + 400;                                 // 拖动后不再触发表盘的点击（否则会被当成开始 / 暂停）
-      if(e.type.startsWith('touch') && e.cancelable) e.preventDefault();
-    }
-    drag = null; dragMouse = false;
+  const endDrag = () => {
+    if(drag && drag.moved) noClickUntil = Date.now() + 400;            // 拖动后不再触发表盘的点击（否则会被当成开始 / 暂停）
+    drag = null;
     if(forceBig){ forceBig = false; updateDisplay(); }
   };
-  dial.addEventListener('touchstart', (e) => { if(e.touches.length === 1) dragGrab(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-  dial.addEventListener('touchmove', (e) => {
-    if(!drag || dragMouse) return;
-    if(dragMove(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault();   // 拖动中不让页面跟着滚
-  }, { passive: false });
-  dial.addEventListener('touchend', endDrag);
-  dial.addEventListener('touchcancel', endDrag);
-  dial.addEventListener('mousedown', (e) => { if(e.button === 0 && !e.target.closest('button') && dragGrab(e.clientX, e.clientY)) dragMouse = true; });
-  document.addEventListener('mousemove', (e) => { if(drag && dragMouse) dragMove(e.clientX, e.clientY); });
-  document.addEventListener('mouseup', endDrag);
+  // Pointer Events：鼠标、触屏、笔一套代码；setPointerCapture 让指针移出表盘后仍然跟着转。
+  // 计时器模式下表盘设了 touch-action:none（见 CSS），触摸拖动时页面不会跟着滚。
+  dial.addEventListener('pointerdown', (e) => {
+    if(!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button')) return;
+    if(dragGrab(e.clientX, e.clientY)) dial.setPointerCapture(e.pointerId);
+  });
+  dial.addEventListener('pointermove', (e) => { if(drag) dragMove(e.clientX, e.clientY); });
+  dial.addEventListener('pointerup', endDrag);
+  dial.addEventListener('pointercancel', endDrag);
 
   // 页面重新打开：上次的计时还没到点就接着走
   const savedTimer = store.get(TIMER_KEY);
@@ -3629,7 +3665,7 @@ setupDockFlyouts();
   menu.querySelectorAll('[data-net]').forEach(r => { rows[r.dataset.net] = r; });
   let seq = 0, busy = false, lastOk = 0;
 
-  const withTimeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+  const withTimeout = (ms) => AbortSignal.timeout(ms);
   const getJson = async (url, ms = 6000) => {
     const r = await fetch(url, { cache: 'no-store', signal: withTimeout(ms) });
     if(!r.ok) throw new Error('HTTP ' + r.status);
@@ -3824,7 +3860,7 @@ async function haFetch(path, init = {}){
   try{
     res = await fetch(url + path, { ...init, headers: { 'Authorization': `Bearer ${token}`, ...init.headers } });
   }catch(err){
-    throw new Error('HA 无法连接（网络 / 跨域未放行 / 混合内容）: ' + err.message);
+    throw new Error('HA 无法连接（网络 / 跨域未放行 / 混合内容）: ' + err.message, { cause: err });
   }
   if(!res.ok) throw new Error('HA HTTP ' + res.status);
   return res;
@@ -3859,7 +3895,7 @@ const hassMenu = document.getElementById('hassMenu');
 function refreshHass(){ hassMenu?.querySelectorAll('.ha-sw').forEach(refreshHaSwitch); }
 hassMenu?.addEventListener('dockopen', refreshHass);          // 每次弹出菜单时同步一次实际状态
 document.addEventListener('visibilitychange', () => {
-  if(!document.hidden && hassMenu?.classList.contains('is-open')) refreshHass();
+  if(!document.hidden && hassMenu?.matches(':popover-open')) refreshHass();
 });
 // 设置 → 同步 里的 Home Assistant 地址和令牌：保存后顺便连一次，显示 HA 版本号；菜单标题的链接也跟着地址走
 (function haSettings(){
@@ -3936,15 +3972,7 @@ hassMenu?.addEventListener('click', async e => {
   }
 });
 
-// 文字框高度随内容自动增高（内容的保存由下面的标签页负责）
-function autoGrowScratch(){
-  const bar = document.getElementById('bar');
-  if(!bar) return;
-  bar.style.minHeight = '';
-  if(bar.scrollHeight > bar.clientHeight){
-    bar.style.minHeight = bar.scrollHeight + 'px';
-  }
-}
+// 文字框高度随内容自动增减由 CSS 的 field-sizing:content 负责（内容的保存由下面的标签页负责）
 // 文字框卡片的标签页：左上角 + 新建页（默认名「无标题」），× 关闭，双击标题重命名；
 // 每页的标题和文字、当前停在哪一页都记在 localStorage（xyz.tabs.v1），并参与 WebDAV 同步（每页带 updatedAt，关闭的页留下删除标记）。
 (function setupScratchTabs(){
@@ -4026,7 +4054,6 @@ function autoGrowScratch(){
     activeId = id;
     bar.value = t.text;
     bar.scrollTop = 0;
-    autoGrowScratch();
     strip.querySelectorAll('.tab').forEach((el) => el.classList.toggle('is-active', el.dataset.id === id));
     document.dispatchEvent(new Event('xyz:tab'));   // 附件列表跟着换成这一页的
     save(true);
@@ -4042,13 +4069,18 @@ function autoGrowScratch(){
     SyncData.touch();
   }
 
-  function closeTab(id){
-    const before = live();
-    const i = before.findIndex((t) => t.id === id);
+  async function closeTab(id){
+    let before = live();
+    let i = before.findIndex((t) => t.id === id);
     if(i < 0) return;
     if(before[i].locked){ showToast('这一页已锁定，右键锁图标解锁后才能关闭', 2200); return; }
     const nf = SyncData.tabFiles ? SyncData.tabFiles(id) : 0;
-    if(nf && !confirm(`这一页有 ${nf} 个附件，关闭后会同时从服务器删除。继续吗？`)) return;
+    if(nf){
+      if(!(await askConfirm(`这一页有 ${nf} 个附件，关闭后会同时从服务器删除。继续吗？`))) return;
+      before = live();                                   // 等待确认期间页面可能已变化，重新取一次
+      i = before.findIndex((t) => t.id === id);
+      if(i < 0) return;
+    }
     const now = Date.now();
     const k = tabs.findIndex((t) => t.id === id);
     tabs[k] = { id, createdAt: tabs[k].createdAt, updatedAt: now, deleted: true };   // 留下删除标记
@@ -4085,6 +4117,7 @@ function autoGrowScratch(){
     };
     input.addEventListener('keydown', (e) => {
       e.stopPropagation();
+      if(e.isComposing) return;
       if(e.key === 'Enter'){ e.preventDefault(); finish(true); }
       else if(e.key === 'Escape'){ e.preventDefault(); finish(false); }
     });
@@ -4138,7 +4171,6 @@ function autoGrowScratch(){
     t.text = bar.value;
     t.updatedAt = Date.now();
     save();
-    autoGrowScratch();
   });
 
   // WebDAV 同步：合并后的列表直接替换本地，当前页被别的设备关掉了就换到第一页
@@ -4150,7 +4182,7 @@ function autoGrowScratch(){
       if(!current()) activeId = live()[0].id;
       render();
       const t = current();
-      if(bar.value !== t.text){ bar.value = t.text; autoGrowScratch(); }
+      if(bar.value !== t.text) bar.value = t.text;
       save(true);
       document.dispatchEvent(new Event('xyz:tab'));
     },
@@ -4166,7 +4198,6 @@ function autoGrowScratch(){
   render();
   bar.value = current().text;
   save(true);
-  autoGrowScratch();
 })();
 
 // 文字框的附件：把文件拖进文字框 → 上传到 WebDAV（同步文件所在目录下的 xyz-files/ 文件夹），附件挂在当前标签页下，列表参与同步；
@@ -4363,8 +4394,7 @@ function autoGrowScratch(){
   render();
 })();
 
-// 剪切：全选 → 写入剪贴板 → 清空。用 Clipboard API；
-// 通过局域网 http 访问时不是安全上下文，没有 navigator.clipboard，退回 execCommand
+// 剪切：全选 → 写入剪贴板 → 清空（Clipboard API，仅 https）
 async function cutScratch(){
   const box = document.getElementById('bar');
   if (!box.value) return;
@@ -4374,22 +4404,34 @@ async function cutScratch(){
     box.value = '';
     box.dispatchEvent(new Event('input', { bubbles: true }));   // 触发自动保存与高度调整
   } catch (e) {
-    document.execCommand('cut');
+    showToast('剪切失败');
   }
 }
+document.getElementById('cutBtn').addEventListener('click', cutScratch);
+document.getElementById('translateBtn').addEventListener('click', () => translateText());
+document.getElementById('goTop').addEventListener('click', () => setTimeout(() => document.getElementById('Searchbox')?.focus(), 50));
+document.getElementById('goBottom').addEventListener('click', (e) => {
+  e.preventDefault();
+  scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+});
 
 // 中译英 / 英译中：自建 LibreTranslate 实例
 const LIBRETRANSLATE_URL = 'https://ltrans.aaxyz.de:55/translate';
-async function translateText(){
+async function translateText(fromKey = false){
   const box = document.getElementById('bar');
+  const btn = document.getElementById('translateBtn');
+  if (btn.disabled) return;                                           // 正在翻译：忽略重复触发（连按快捷键）
   const text = box.value.trim();
-  if (!text) { location.href = 'https://mtrans.aaxyz.de:55'; return; }
+  if (!text) {
+    if (fromKey) showToast('文字框是空的');                            // 快捷键不跳转页面，只提示
+    else location.href = 'https://mtrans.aaxyz.de:55';
+    return;
+  }
 
   const isChinese = /[\u4e00-\u9fa5]/.test(text);
   const source = isChinese ? 'zh' : 'en';
   const target = isChinese ? 'en' : 'zh';
 
-  const btn = document.getElementById('translateBtn');
   const originalLabel = btn.textContent;
   btn.disabled = true;
   btn.textContent = '翻译中…';
@@ -4410,7 +4452,7 @@ async function translateText(){
     }
   } catch (err) {
     console.error('翻译失败:', err);
-    alert('翻译失败，请检查 LibreTranslate 服务是否可访问');
+    showToast('翻译失败，请检查 LibreTranslate 服务是否可访问', 2600);
   } finally {
     btn.disabled = false;
     btn.textContent = originalLabel;
@@ -4731,15 +4773,11 @@ const SkyBg = (() => {
   // 缩略图：192×120 居中裁切，存成很小的 JPEG data URL
   async function makeThumb(blob){
     const W = 192, H = 120;
-    const bmp = window.createImageBitmap ? await createImageBitmap(blob) : await new Promise((res, rej) => {
-      const im = new Image(), u = URL.createObjectURL(blob);
-      im.onload = () => { URL.revokeObjectURL(u); res(im); };
-      im.onerror = rej; im.src = u;
-    });
+    const bmp = await createImageBitmap(blob);
     const sw = bmp.width, sh = bmp.height, k = Math.max(W / sw, H / sh);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     c.getContext('2d').drawImage(bmp, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k);
-    if (bmp.close) bmp.close();
+    bmp.close();
     return c.toDataURL('image/jpeg', .72);
   }
 
@@ -4948,23 +4986,9 @@ const SkyBg = (() => {
   $('stReset').addEventListener('click', () => { S = { ...DEF }; save(); applyAll(); showToast('已恢复默认设置'); });
 
   // ---- 打开 / 关闭 ----
-  let lastFocus = null;
-  function open(){
-    lastFocus = document.activeElement;
-    refresh();
-    ov.classList.add('show');
-    $('settingsClose').focus();
-  }
-  function close(){
-    ov.classList.remove('show');
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  }
-  $('settingsBtn').addEventListener('click', open);
-  $('settingsClose').addEventListener('click', close);
-  ov.addEventListener('click', e => { if (e.target === ov) close(); });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && ov.classList.contains('show')) { e.preventDefault(); close(); }
-  });
+  // <dialog>：Esc、点遮罩关闭、焦点陷阱与关闭后的焦点恢复都由浏览器处理
+  $('settingsBtn').addEventListener('click', () => { refresh(); ov.showModal(); });
+  $('settingsClose').addEventListener('click', () => ov.close());
 
   // ---- 启动：先套用选项，再异步取回壁纸 ----
   applyTheme(); applyCards(); applyDim(); applyGlass(); refresh();
@@ -5050,7 +5074,7 @@ const SkyBg = (() => {
     const stamp = t => t.updatedAt || t.createdAt || 0;
     // 比较用：按 id 排序、键名排序，不受字段顺序影响
     const sortKeys = (k, v) => (v && typeof v === 'object' && !Array.isArray(v)) ? Object.keys(v).sort().reduce((o, key) => (o[key] = v[key], o), {}) : v;
-    const canon = l => JSON.stringify(l.slice().sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0), sortKeys);
+    const canon = l => JSON.stringify(l.toSorted((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0), sortKeys);
     // 远端数据不可信（id 会被拼进 HTML 属性）：只收格式正确的条目，字段逐个校验
     const num = v => Number.isFinite(v) ? v : undefined;
     function clean(t){
@@ -5153,7 +5177,7 @@ const SkyBg = (() => {
     const pending = list.filter(t => !t.done);
     const done = list.filter(t => t.done);
 
-    if (!list.length) { $t('thoughtBody').innerHTML = ''; return; }   // 一条都没有：什么都不显示
+    if (!list.length) { $t('thoughtBody').replaceChildren(); return; }   // 一条都没有：什么都不显示
     const item = (t, isPending) => `
       <li class="th-item${t.done ? ' done' : ''}" data-row-id="${t.id}"${isPending ? ` data-pending="1" data-edit-id="${t.id}"` : ''}>
         <button type="button" class="th-check" data-action="toggle" data-id="${t.id}" data-done="${!t.done}"
@@ -5243,8 +5267,6 @@ const SkyBg = (() => {
     ta.rows = 1;
     ta.value = t.title;
     ta.setAttribute('aria-label', '编辑想法');
-    const fit = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
-    ta.addEventListener('input', fit);
     ta.addEventListener('keydown', e => {
       if (e.isComposing) return;
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commitEdit(); }
@@ -5252,7 +5274,6 @@ const SkyBg = (() => {
     });
     ta.addEventListener('blur', () => commitEdit());
     textEl.replaceWith(ta);
-    fit();
     ta.focus();
     ta.setSelectionRange(ta.value.length, ta.value.length);
   }
@@ -5342,6 +5363,18 @@ const SkyBg = (() => {
       v ? add(v) : open();   // 文字输入框有内容 → 加入想法；为空 → 切换到想法面
     });
     $t('thoughtTitle').addEventListener('click', close);
+    // 文字框里的快捷键：Ctrl/⌘ + Enter 加入想法，Alt + T 翻译（用 code 判断，Mac 上 Option+T 会打出 † 也一样有效）
+    $t('bar').addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key === 'Enter') {
+        e.preventDefault();
+        const v = ($t('bar').value || '').trim();
+        v ? add(v) : showToast('文字框是空的');
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyT') {
+        e.preventDefault();
+        translateText(true);
+      }
+    });
     $t('thoughtAddInput').addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addFromFooter(); }
     });
@@ -5355,7 +5388,7 @@ const SkyBg = (() => {
     // Ctrl/Cmd+L：切换到想法面并聚焦输入框（再按一次切回文字框；会覆盖浏览器「聚焦地址栏」的默认行为）
     document.addEventListener('keydown', e => {
       if (e.isComposing || e.shiftKey || e.altKey || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'l') return;
-      if ($t('enginePicker')?.classList.contains('show')) return;
+      if ($t('enginePicker')?.open) return;
       e.preventDefault();
       NavSearch.hide();
       if (isOpen()) close();
@@ -5563,6 +5596,7 @@ const SkyBg = (() => {
   saveBtn.addEventListener('click', submit);
   cancelBtn.addEventListener('click', () => { closeForm(); render(); });
   form.addEventListener('keydown', e => {
+    if (e.isComposing) return;
     if (e.key === 'Enter') { e.preventDefault(); submit(); }
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeForm(); render(); }
   });
@@ -5642,7 +5676,7 @@ const SkyBg = (() => {
   const $e = id => document.getElementById(id);
   const overlay = $e('enginePicker'), list = $e('enginePickerList'), hint = $e('enginePickerHint');
   if (!overlay) return;
-  const isOpen = () => overlay.classList.contains('show');
+  const isOpen = () => overlay.open;
   const PICK_ENGINES = ENGINES.slice(0, 10);
   const keyLabel = i => (i === 9 ? '0' : String(i + 1));
 
@@ -5654,9 +5688,9 @@ const SkyBg = (() => {
       </button>`).join('');
     hint.textContent = q || '无内容跳转指定搜索引擎';
     hint.style.color = q ? '' : 'var(--text-dim)';
-    overlay.classList.add('show');
+    overlay.showModal();
   }
-  function close(){ overlay.classList.remove('show'); }
+  function close(){ overlay.close(); }
   function pick(id){
     close();
     selectEngineAndGo(id);
@@ -5666,7 +5700,6 @@ const SkyBg = (() => {
     const b = e.target.closest('[data-engine]');
     if (b) pick(b.dataset.engine);
   });
-  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
 
   document.addEventListener('keydown', e => {
     if (e.isComposing) return;
@@ -5677,7 +5710,6 @@ const SkyBg = (() => {
       return open();
     }
     if (!isOpen()) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return close(); }
     if (/^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       const idx = e.key === '0' ? 9 : Number(e.key) - 1;
@@ -5714,7 +5746,7 @@ const SkyBg = (() => {
   const idle = () => {
     const a = document.activeElement;
     if (a && a !== document.body && a !== box) return false;
-    if (document.querySelector('.ek-overlay.show')) return false;
+    if (document.querySelector('dialog[open]')) return false;
     return !String(getSelection());
   };
   const focusBox = () => { if (!document.hidden && document.activeElement !== box && idle()) box.focus({ preventScroll: true }); };

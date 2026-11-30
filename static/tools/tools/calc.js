@@ -1,11 +1,11 @@
-/* 极限工具 · 计算器  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css */
+/* 极限工具 · 计算器  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
 (window.TOOLS??={}).calc=(()=>{
 css('calc',String.raw`
 /* 计算器 */
 .cx{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:36px;max-width:920px;margin:0 auto}
 
 .cx-l,.cx-s{min-width:0}.cx-s{border-left:1px solid var(--line);padding-left:32px}.cx.one .cx-s{display:none}.cx-s .cx-r{margin:0}
-.cx .in{width:100%}.cx input[type=number]{-moz-appearance:textfield}.cx input::-webkit-inner-spin-button,.cx input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.cx .in{width:100%}.cx input[type=number]{appearance:textfield}.cx input::-webkit-inner-spin-button,.cx input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .cx-d{padding:6px 4px 14px;margin-bottom:16px;min-height:116px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;text-align:right;overflow:hidden}
 .cx-p{font:14px var(--mono);color:var(--dim);min-height:22px;word-break:break-all}.cx-m{font:500 52px/1.15 var(--mono);color:var(--gold2);word-break:break-all;letter-spacing:-.02em}
 .cx-m.t1{font-size:36px}.cx-m.t2,.cx-m.er{font-size:22px}.cx-m.er{color:var(--err)}

@@ -7,9 +7,6 @@
 <meta name="theme-color" content="#000000">
 <meta name="description" content="极限工具：JSON、Base64、URL、时间戳、哈希、UUID、正则、JWT、文本对比、Cron、批量重命名、字幕处理、视频下载，纯本地运行的开发者工具">
 <title>极限工具</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon-32x32.png">
 <style>
 :root{
@@ -23,14 +20,14 @@
 /* 旧变量名 → 新配色 */
 --line:var(--border);--line2:var(--border-strong);--tx:var(--text-bright);--mu:#a39a86;--dim:var(--text-dim);--gold:var(--accent);--gold2:var(--accent-2);--gold3:var(--border-strong);
 --ok:#7ddf9b;--err:#ff7a7a;
---sans:Inter,-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:dark}
+--sans:system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Cascadia Mono",monospace;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html,body{min-height:100%}
 html{background-color:#000;background-image:radial-gradient(900px 520px at 80% -8%,rgba(212,175,55,.06),transparent 62%),radial-gradient(700px 500px at 10% 105%,rgba(255,255,255,.03),transparent 65%);background-attachment:fixed}
 body{background:transparent;color:var(--tx);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #sky{position:fixed;inset:0;z-index:0;pointer-events:none}
 ::selection{background:var(--accent-glow);color:var(--accent-2)}
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--gold3);border-radius:8px}
+*{scrollbar-width:thin;scrollbar-color:var(--gold3) transparent}
 a:focus-visible,button:focus-visible,.kv:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
 button,select{font:inherit;color:var(--tx)}
 .wrap{position:relative;z-index:1;max-width:var(--page-max);margin:0 auto;padding:0 clamp(14px,3vw,40px) 48px}
@@ -55,10 +52,12 @@ border:1px solid var(--border);border-radius:10px;transition:color .15s,border-c
 .menu:hover,.menu[aria-expanded="true"]{color:var(--accent);border-color:var(--border-strong)}
 .menu svg{width:20px;height:20px}
 /* 弹窗：只虚化背后的页面，不加暗色遮罩；面板底色与菜单一致 */
-.dlg{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:transparent;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fi .15s}
-.dlg[hidden]{display:none}
 @keyframes fi{from{opacity:0}}
-.pnl{position:relative;width:min(760px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--popup-bg);backdrop-filter:var(--popup-blur);-webkit-backdrop-filter:var(--popup-blur);border:1px solid var(--border-strong);border-radius:18px;padding:22px;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+#sdlg[open],#sdlg[open]::backdrop{animation:fi .15s}
+/* 模态 dialog：滚动不穿透到背后的页面（官方 Modern Web Guidance 写法，不再给 body 加 overflow:hidden） */
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
+.pnl{width:min(760px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--popup-bg);backdrop-filter:var(--popup-blur);-webkit-backdrop-filter:var(--popup-blur);border:1px solid var(--border-strong);border-radius:18px;padding:22px;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
 .none{grid-column:1/-1;text-align:center;color:var(--dim);padding:24px 0}
 
 /* 标题与卡片（镂空） */
@@ -80,12 +79,12 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
 
 /* 下拉框 / 输入 / 勾选 */
 select,.in{background:none;border:0;border-bottom:1px solid var(--line2);border-radius:0;padding:5px 2px;outline:0;font:14.5px var(--mono);color:var(--tx);transition:border-color .15s}
-select{font-family:var(--sans);-webkit-appearance:none;appearance:none;cursor:pointer;color:var(--gold2);padding-right:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23d4af37' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 3px center/10px}
+select{font-family:var(--sans);appearance:none;cursor:pointer;color:var(--gold2);padding-right:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23d4af37' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 3px center/10px}
 select option{background:#0c0a12;color:var(--tx)}
 select:focus,.in:focus{border-color:var(--gold)}
 .chk{display:flex;gap:7px;align-items:center;color:var(--mu);cursor:pointer;user-select:none;font-size:14.5px;transition:color .15s}
 .chk:hover{color:var(--tx)}.chk:has(input:checked){color:var(--gold2)}
-.chk input{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin:0;border:1px solid var(--line2);border-radius:3px;display:inline-grid;place-content:center;cursor:pointer;transition:border-color .15s}
+.chk input{appearance:none;width:14px;height:14px;margin:0;border:1px solid var(--line2);border-radius:3px;display:inline-grid;place-content:center;cursor:pointer;transition:border-color .15s}
 .chk input::before{content:"";width:8px;height:8px;background:var(--gold);clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0,43% 62%);transform:scale(0);transition:transform .12s}
 .chk input:checked{border-color:var(--gold)}.chk input:checked::before{transform:scale(1)}
 
@@ -102,16 +101,17 @@ mark{background:color-mix(in srgb,var(--accent) 32%,transparent);color:#fff;bord
 
 /* 结果行 */
 .kvs{display:flex;flex-direction:column;gap:6px}
-.kv{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:9px 2px;cursor:pointer;transition:border-color .15s}
+.kv{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);padding:9px 2px;background:none;text-align:left;cursor:pointer;transition:border-color .15s}
 .kv:hover{border-color:var(--gold)}
 .kv span{color:var(--mu);font-size:14px}.kv code{font:15px var(--mono);word-break:break-all}
 .kv i{font-style:normal;font-size:12.5px;color:var(--gold);opacity:0;transition:opacity .15s}.kv:hover i,.kv:focus-visible i{opacity:1}
-.big{font:500 32px var(--mono);letter-spacing:-.03em;cursor:pointer;color:var(--gold2)}
+.big{font:500 32px var(--mono);letter-spacing:-.03em;cursor:pointer;color:var(--gold2);background:none;border:0;padding:0;text-align:left}
 
 footer{text-align:center;margin-top:28px;font-size:12px;color:var(--dim)}
 footer a{color: inherit}
-#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);background:rgba(var(--card-rgb),.92);border:1px solid var(--border-strong);color:var(--accent-2);padding:7px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;font-size:13px;z-index:120;max-width:90vw;text-align:center}
+#toast{position:fixed;inset:auto auto calc(28px + env(safe-area-inset-bottom,0px)) 50%;margin:0;width:max-content;height:auto;overflow:visible;transform:translate(-50%,10px);background:rgba(var(--card-rgb),.92);border:1px solid var(--border-strong);color:var(--accent-2);padding:7px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;font-size:13px;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+@starting-style{#toast.on{opacity:0;transform:translate(-50%,10px)}}
 #toast.err{border-color:var(--err);color:var(--err)}
 
 /* ---------- 设置窗口 ---------- */
@@ -196,7 +196,7 @@ footer a{color: inherit}
 .rb{display:grid;gap:10px;margin-top:12px}
 .rb .in,.rb select{width:100%}
 .fld{display:grid;gap:2px;color:var(--mu);font-size:13px}
-.sw{-webkit-appearance:none;appearance:none;width:30px;height:18px;margin:0;border:1px solid var(--line2);border-radius:9px;position:relative;cursor:pointer;flex:none;transition:border-color .15s}
+.sw{appearance:none;width:30px;height:18px;margin:0;border:1px solid var(--line2);border-radius:9px;position:relative;cursor:pointer;flex:none;transition:border-color .15s}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;border:1px solid var(--mu);transition:transform .15s,border-color .15s,background .15s}
 .sw:checked{border-color:var(--gold)}
 .sw:checked::after{transform:translateX(12px);border-color:var(--gold);background:var(--gold)}
@@ -215,7 +215,7 @@ footer a{color: inherit}
 .tr ins{color:var(--ok);text-decoration:none;background:rgba(125,223,155,.14);border-radius:3px}
 .tr .st{font:13px var(--sans);text-align:right}
 .st.ok{color:var(--ok)}.st.same{color:var(--mu)}.st.bad,.st.dup,.st.exists{color:var(--err)}
-.tr input[type=checkbox]{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin:0;border:1px solid var(--line2);border-radius:3px;display:inline-grid;place-content:center;cursor:pointer;transition:border-color .15s}
+.tr input[type=checkbox]{appearance:none;width:14px;height:14px;margin:0;border:1px solid var(--line2);border-radius:3px;display:inline-grid;place-content:center;cursor:pointer;transition:border-color .15s}
 .tr input[type=checkbox]::before{content:"";width:8px;height:8px;background:var(--gold);clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0,43% 62%);transform:scale(0);transition:transform .12s}
 .tr input[type=checkbox]:checked{border-color:var(--gold)}.tr input[type=checkbox]:checked::before{transform:scale(1)}
 .empty{padding:48px 16px;text-align:center;color:var(--mu)}
@@ -319,7 +319,7 @@ html[data-theme=term] .brand h1,html[data-theme=term] .crumb,html[data-theme=ter
 <noscript>需要启用 JavaScript 才能使用极限工具。</noscript>
 <div class="wrap">
  <div class="top">
-  <div class="top-l"><a class="brand" href="./index.html" title="极限工具"><img id="logo" src="https://ttti.cc/favicon-32x32.png" width="36" height="36" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'◆'}))"><h1>极限工具</h1></a><button class="crumb" id="title" type="button" title="返回首页" aria-label="返回首页" hidden><span class="cn"></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button></div>
+  <div class="top-l"><a class="brand" href="./index.html" title="极限工具"><img id="logo" src="../favicon-32x32.png" width="36" height="36" alt=""><h1>极限工具</h1></a><button class="crumb" id="title" type="button" title="返回首页" aria-label="返回首页" hidden><span class="cn"></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button></div>
   <div class="top-actions">
   <button class="menu" id="qb" title="搜索工具 (/ 或 Ctrl+K)" aria-label="搜索工具"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="8"/><path d="m16.2 16.2 5.3 5.3"/></svg></button>
   <button class="menu" id="sb" title="主题与背景设置" aria-label="设置" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></button>
@@ -331,9 +331,8 @@ html[data-theme=term] .brand h1,html[data-theme=term] .crumb,html[data-theme=ter
  </main>
  <footer>由<a href="https://ttti.cc">极限玩家</a>驱动</footer>
 </div>
-<div id="sdlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="stTitle" hidden>
- <div class="pnl st-panel">
-  <button class="st-close" id="sclose" type="button" aria-label="关闭">&times;</button>
+<dialog id="sdlg" class="pnl st-panel" closedby="any" aria-labelledby="stTitle">
+  <button class="st-close" id="sclose" type="button" aria-label="关闭" autofocus>&times;</button>
   <h2 class="st-title" id="stTitle">设置</h2>
   <section class="st-sec">
    <div class="st-heading">主题</div>
@@ -351,23 +350,24 @@ html[data-theme=term] .brand h1,html[data-theme=term] .crumb,html[data-theme=ter
    <div class="st-row"><label for="stBlur">模糊度</label><input type="range" id="stBlur" min="0" max="40" step="1"><span class="st-val" id="stBlurVal"></span></div>
   </section>
   <div class="st-foot"><button type="button" class="st-btn" id="stFetch">在线获取</button><button type="button" class="st-btn" id="stReset">恢复默认</button></div>
- </div>
-</div>
-<div id="toast"></div>
+</dialog>
+<div id="toast" popover="manual"></div>
 <script>
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let tt;function toast(m,err){const t=$('#toast');t.textContent=m;t.classList.toggle('err',!!err);t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),err?5000:m.length>6?2600:1400)}
+let tt;function toast(m,err){const t=$('#toast');t.textContent=m;t.classList.toggle('err',!!err);if(document.querySelector('dialog:modal')){t.hidePopover();t.showPopover()}else if(!t.matches(':popover-open'))t.showPopover();t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),err?5000:m.length>6?2600:1400)}
 async function copy(s){try{await navigator.clipboard.writeText(s)}catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast('已复制')}
-function kv(box,list){box.replaceChildren();for(const[l,v]of list){const d=document.createElement('div'),a=document.createElement('span'),c=document.createElement('code'),i=document.createElement('i');d.className='kv';d.tabIndex=0;d.setAttribute('role','button');a.textContent=l;c.textContent=v;i.textContent='点击复制';d.append(a,c,i);d.onclick=()=>copy(v);d.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();copy(v)}};box.append(d)}}
-const enc64=s=>{let r='';for(const x of new TextEncoder().encode(s))r+=String.fromCharCode(x);return btoa(r)};
-const dec64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/').replace(/\s/g,'');while(s.length%4)s+='=';return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))};
+function kv(box,list){box.replaceChildren();for(const[l,v]of list){const d=document.createElement('button'),a=document.createElement('span'),c=document.createElement('code'),i=document.createElement('i');d.className='kv';d.type='button';a.textContent=l;c.textContent=v;i.textContent='点击复制';d.append(a,c,i);d.onclick=()=>copy(v);box.append(d)}}
+const enc64=(s,url)=>new TextEncoder().encode(s).toBase64(url?{alphabet:'base64url',omitPadding:true}:undefined);
+const dec64=s=>{const t=s.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/');return new TextDecoder().decode(Uint8Array.fromBase64(t.padEnd(Math.ceil(t.length/4)*4,'=')))};
 const pane=(l,id,ro,ph='',c='')=>`<div class="pane"><div class="lbl">${l}<span class="sp"></span><button class="ghost" ${ro?`data-c="#${id}">复制`:`data-x="#${id}">清空`}</button></div><textarea id="${id}" class="${c}" aria-label="${l}" spellcheck="false" ${ro?'readonly':''} placeholder="${esc(ph)}"></textarea></div>`;
 document.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){const t=$(c.dataset.c);copy(t.value??t.textContent)}const x=e.target.closest('[data-x]');if(x){const t=$(x.dataset.x);t.value='';t.dispatchEvent(new Event('input'));t.focus()}});
 const pad=n=>String(n).padStart(2,'0');
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const fmtDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 const css=(id,t)=>{if($('#css-'+id))return;const e=document.createElement('style');e.id='css-'+id;e.textContent=t;document.head.append(e)};
+/* 点遮罩关闭：<dialog closedby="any"> 在 Safari 里还不支持，回退为判断点击是否落在对话框之外 */
+const lightDismiss=d=>{if('closedBy' in HTMLDialogElement.prototype)return;d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)d.close()})};
 
 /*@inline-tools*/
 
@@ -397,14 +397,15 @@ function loadTool(t){if(!(window.TOOLS&&window.TOOLS[t.id]))stage.innerHTML='<p 
  need(t).then(r=>{if(cur===t.id)r(stage)}).catch(x=>{if(cur===t.id)stage.innerHTML=`<p class="none">${esc(x.message)}</p>`})}
 const stage=$('#stage'),qb=$('#qb');let cur='',fq=false;
 function tiles(f=''){const g=$('#tl');g.replaceChildren();f=f.trim().toLowerCase();let n=0;for(const t of T)if((t.n+t.d+t.id).toLowerCase().includes(f)){n++;const a=document.createElement('a');a.className='tile';a.href='#'+t.id;a.title=t.d;a.innerHTML=`<b>${t.n}</b><span>${t.d}</span>`;g.append(a)}if(!n){const d=document.createElement('p');d.className='none';d.textContent='没有匹配的工具';g.append(d)}}
-function home(){stage.innerHTML='<input class="hq" id="hq" autocomplete="off" placeholder="搜索工具…" aria-label="搜索工具"><div class="tiles" id="tl"></div>';const q=$('#hq');tiles();q.oninput=()=>tiles(q.value);q.onkeydown=e=>{if(e.key=='Enter'){const a=$('#tl a');if(a)a.click()}else if(e.key=='Escape'&&q.value){q.value='';tiles()}};if(fq)q.focus();fq=false}
+function home(){stage.innerHTML='<input class="hq" id="hq" autocomplete="off" placeholder="搜索工具…" aria-label="搜索工具"><div class="tiles" id="tl"></div>';const q=$('#hq');tiles();q.oninput=()=>tiles(q.value);q.onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key=='Enter'){const a=$('#tl a');if(a)a.click()}else if(e.key=='Escape'&&q.value){q.value='';tiles()}};if(fq)q.focus();fq=false}
 function go(id){const t=T.find(x=>x.id==id),prev=cur;cur=t?t.id:'';if(prev!==cur)scrollTo(0,0);stage.classList.toggle('hm',!t);$('main header').hidden=!t;
  if(!t){if(location.hash)history.replaceState(null,'',location.pathname+location.search);$('#title').hidden=true;$('#desc').textContent='';document.title='极限工具';home();return}
  $('#title .cn').textContent=t.n;$('#title').hidden=false;$('#desc').textContent=t.d;document.title=t.n+' · 极限工具';loadTool(t)}
 function toHome(){if(cur)history.pushState(null,'',location.pathname+location.search);go('')}
 function search(){fq=true;if(cur)toHome();else{const q=$('#hq');if(q){q.focus();q.select();fq=false}else home()}}
+{const lg=$('#logo'),fb=()=>lg.replaceWith(Object.assign(document.createElement('b'),{textContent:'◆'}));if(lg.complete&&!lg.naturalWidth)fb();else lg.addEventListener('error',fb,{once:true})}
 qb.onclick=search;$('#title').onclick=toHome;$('.brand').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();toHome()};
-document.addEventListener('keydown',e=>{const sOpen=!$('#sdlg').hidden;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='k'){e.preventDefault();if(!sOpen)search();return}if(e.key=='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!sOpen&&!e.isComposing&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();search();return}if(e.key=='Escape'&&sOpen)window.__closeSettings()});
+document.addEventListener('keydown',e=>{const sOpen=!!document.querySelector('dialog:modal');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='k'){e.preventDefault();if(!sOpen)search();return}if(e.key=='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!sOpen&&!e.isComposing&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();search();return}});
 /* ---------- 宇宙背景 ---------- */
 (()=>{const c=$('#sky'),x=c.getContext('2d'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let W,H,S=[],M=null;
  function init(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(d,0,0,d,0,0);
@@ -474,15 +475,11 @@ document.addEventListener('keydown',e=>{const sOpen=!$('#sdlg').hidden;if((e.ctr
     // 缩略图：192×120 居中裁切，存成很小的 JPEG data URL
     async function makeThumb(blob) {
       const W = 192, H = 120;
-      const bmp = window.createImageBitmap ? await createImageBitmap(blob) : await new Promise((res, rej) => {
-        const im = new Image(), u = URL.createObjectURL(blob);
-        im.onload = () => { URL.revokeObjectURL(u); res(im); };
-        im.onerror = rej; im.src = u;
-      });
+      const bmp = await createImageBitmap(blob);
       const sw = bmp.width, sh = bmp.height, k = Math.max(W / sw, H / sh);
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       c.getContext('2d').drawImage(bmp, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k);
-      if (bmp.close) bmp.close();
+      bmp.close();
       return c.toDataURL('image/jpeg', .72);
     }
 
@@ -623,15 +620,14 @@ document.addEventListener('keydown',e=>{const sOpen=!$('#sdlg').hidden;if((e.ctr
       btn.disabled = true; btn.textContent = '获取中…';
       let ok = false;
       for (const mk of ONLINE) {
-        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
         try {
-          const r = await fetch(mk(), { signal: ctl.signal, cache: 'no-store', referrerPolicy: 'no-referrer' });
+          const r = await fetch(mk(), { signal: AbortSignal.timeout(15000), cache: 'no-store', referrerPolicy: 'no-referrer' });
           if (!r.ok) throw new Error('http ' + r.status);
           const b = await r.blob();
           if (!/^image\//.test(b.type) || b.size < 5000) throw new Error('not image');
           await addFiles([new File([b], '在线壁纸 ' + new Date().toTimeString().slice(0, 5) + '.jpg', { type: b.type })]);
           ok = true; break;
-        } catch (e) { /* 换下一个源 */ } finally { clearTimeout(timer); }
+        } catch (e) { /* 换下一个源 */ }
       }
       btn.disabled = false; btn.textContent = '在线获取';
       if (!ok) notify('在线获取失败，请检查网络后重试');
@@ -680,24 +676,16 @@ document.addEventListener('keydown',e=>{const sOpen=!$('#sdlg').hidden;if((e.ctr
     return { refresh };
   })();
 
-  // ---- 打开 / 关闭（和工具菜单同样的做法：背后的页面 inert）----
-  let back = null;
+  // ---- 打开 / 关闭：原生 <dialog>。showModal() 自带焦点管理、Esc、背后页面 inert、关闭后焦点回到按钮；点遮罩关闭由 closedby="any" 负责 ----
   function openSettings(){
-    back = document.activeElement;
     Settings.refresh();
-    sdlg.hidden = false; $('.wrap').inert = true; document.body.style.overflow = 'hidden';
+    sdlg.showModal();
     sb.setAttribute('aria-expanded', 'true');
-    g('sclose').focus();
   }
-  function closeSettings(){
-    sdlg.hidden = true; $('.wrap').inert = false; document.body.style.overflow = '';
-    sb.setAttribute('aria-expanded', 'false');
-    (back && back.focus ? back : sb).focus();
-  }
-  window.__closeSettings = closeSettings;
+  sdlg.addEventListener('close', () => sb.setAttribute('aria-expanded', 'false'));
   sb.onclick = openSettings;
-  g('sclose').onclick = closeSettings;
-  sdlg.onmousedown = e => { if (e.target === sdlg) closeSettings(); };
+  g('sclose').onclick = () => sdlg.close();
+  lightDismiss(sdlg);
 })();
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1));
