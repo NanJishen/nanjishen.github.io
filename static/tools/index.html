@@ -54,10 +54,7 @@ border:1px solid var(--border);border-radius:10px;transition:color .15s,border-c
 /* 弹窗：只虚化背后的页面，不加暗色遮罩；面板底色与菜单一致 */
 @keyframes fi{from{opacity:0}}
 #sdlg[open],#sdlg[open]::backdrop{animation:fi .15s}
-/* 模态 dialog：滚动不穿透到背后的页面（官方 Modern Web Guidance 写法，不再给 body 加 overflow:hidden） */
-dialog:modal{overscroll-behavior:contain}
-dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
-.pnl{width:min(760px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--popup-bg);backdrop-filter:var(--popup-blur);-webkit-backdrop-filter:var(--popup-blur);border:1px solid var(--border-strong);border-radius:18px;padding:22px;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+.st-panel{width:min(520px,100%);max-height:calc(100dvh - 32px);padding:22px;scrollbar-color:var(--border-strong) transparent}
 .none{grid-column:1/-1;text-align:center;color:var(--dim);padding:24px 0}
 
 /* 标题与卡片（镂空） */
@@ -115,7 +112,6 @@ footer a{color: inherit}
 #toast.err{border-color:var(--err);color:var(--err)}
 
 /* ---------- 设置窗口 ---------- */
-.st-panel{width:min(520px,100%)}
 .st-sec{margin-bottom:20px}
 .st-heading{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
 .st-title{margin:0 0 14px;padding-bottom:12px;border-bottom:1px dashed var(--border);font-family:var(--mono);font-size:18px;font-weight:600;color:var(--text-bright)}
@@ -223,12 +219,14 @@ footer a{color: inherit}
 .sum{margin-top:12px;color:var(--mu);font-size:14px}
 .sum b{color:var(--tx);font-weight:600}.sum .e{color:var(--err)}
 dialog{margin:auto;background:var(--popup-bg);backdrop-filter:var(--popup-blur);-webkit-backdrop-filter:var(--popup-blur);color:var(--tx);border:1px solid var(--border-strong);border-radius:18px;width:min(720px,92vw);padding:18px}
-dialog::backdrop{background:transparent;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+/* 模态 dialog：滚动不穿透到背后的页面（Modern Web Guidance 写法，不给 body 加 overflow:hidden） */
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{background:transparent;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;overscroll-behavior:contain}
 dialog p{color:var(--mu);margin-bottom:10px;font-size:14.5px}
 dialog textarea{min-height:0;height:320px;font-size:13px;white-space:pre}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 @media(max-width:720px){
-.pnl{padding:16px}
+.st-panel{padding:16px}
 .rg{grid-template-columns:1fr}
 .tbl{max-height:none;overflow:visible;border:0}
 .tr{grid-template-columns:28px minmax(0,1fr);gap:2px 10px;align-items:start;padding:10px 4px}
@@ -303,7 +301,7 @@ html[data-theme=term]{background-image:radial-gradient(900px 520px at 50% -10%,r
 html[data-theme=term] #sky{filter:hue-rotate(80deg) saturate(1.3)}
 html[data-theme=term] body::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
 html[data-theme=term] .card::before{display:none}
-html[data-theme=term] .card,html[data-theme=term] .tile,html[data-theme=term] .pnl{border-radius:0}
+html[data-theme=term] .card,html[data-theme=term] .tile,html[data-theme=term] .st-panel{border-radius:0}
 html[data-theme=term] .brand h1::before{content:"> ";color:var(--dim)}
 html[data-theme=term] .brand h1::after{content:"_";margin-left:2px;animation:tblink 1.1s steps(1) infinite}
 @keyframes tblink{50%{opacity:0}}
@@ -331,7 +329,7 @@ html[data-theme=term] .brand h1,html[data-theme=term] .crumb,html[data-theme=ter
  </main>
  <footer>由<a href="https://ttti.cc">极限玩家</a>驱动</footer>
 </div>
-<dialog id="sdlg" class="pnl st-panel" closedby="any" aria-labelledby="stTitle">
+<dialog id="sdlg" class="st-panel" closedby="any" aria-labelledby="stTitle">
   <button class="st-close" id="sclose" type="button" aria-label="关闭" autofocus>&times;</button>
   <h2 class="st-title" id="stTitle">设置</h2>
   <section class="st-sec">
@@ -356,7 +354,7 @@ html[data-theme=term] .brand h1,html[data-theme=term] .crumb,html[data-theme=ter
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tt;function toast(m,err){const t=$('#toast');t.textContent=m;t.classList.toggle('err',!!err);if(document.querySelector('dialog:modal')){t.hidePopover();t.showPopover()}else if(!t.matches(':popover-open'))t.showPopover();t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),err?5000:m.length>6?2600:1400)}
-async function copy(s){try{await navigator.clipboard.writeText(s)}catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast('已复制')}
+async function copy(s){try{await navigator.clipboard.writeText(s)}catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch{/* 忽略 */}a.remove()}toast('已复制')}
 function kv(box,list){box.replaceChildren();for(const[l,v]of list){const d=document.createElement('button'),a=document.createElement('span'),c=document.createElement('code'),i=document.createElement('i');d.className='kv';d.type='button';a.textContent=l;c.textContent=v;i.textContent='点击复制';d.append(a,c,i);d.onclick=()=>copy(v);box.append(d)}}
 const enc64=(s,url)=>new TextEncoder().encode(s).toBase64(url?{alphabet:'base64url',omitPadding:true}:undefined);
 const dec64=s=>{const t=s.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/');return new TextDecoder().decode(Uint8Array.fromBase64(t.padEnd(Math.ceil(t.length/4)*4,'=')))};
@@ -434,7 +432,7 @@ document.addEventListener('keydown',e=>{const sOpen=!!document.querySelector('di
     const clamp = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v)) ? Math.min(hi, Math.max(lo, Math.round(v))) : d;
 
     let S = { ...DEF };
-    try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') S = { ...DEF, ...o }; } catch (e) {}
+    try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') S = { ...DEF, ...o }; } catch{/* 忽略 */}
     const sanitize = () => {
       S.theme = ['default', 'hud', 'term'].includes(S.theme) ? S.theme : 'default';
       S.bg = S.bg === 'image' ? 'image' : 'sky';
@@ -445,7 +443,7 @@ document.addEventListener('keydown',e=>{const sOpen=!!document.querySelector('di
       S.blur = clamp(S.blur, 0, 40, 5);
     };
     sanitize();
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch{/* 忽略 */} };
 
     // ---- IndexedDB：壁纸（键 wp:<id> → { id, blob, name, thumb, t }）----
     const idbOp = (mode, fn) => new Promise((res, rej) => {
@@ -538,7 +536,7 @@ document.addEventListener('keydown',e=>{const sOpen=!!document.querySelector('di
       let last = null, saveFailed = false;
       for (const f of imgs.slice(0, room)) {
         let thumb = '';
-        try { thumb = await makeThumb(f); } catch (e) {}
+        try { thumb = await makeThumb(f); } catch{/* 忽略 */}
         const rec = { id: uid(), blob: f, name: f.name, thumb, t: Date.now() + wps.length };
         wps.push(rec); last = rec;
         try { await idbOp('readwrite', st => st.put(rec, 'wp:' + rec.id)); } catch (e) { saveFailed = true; }

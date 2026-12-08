@@ -3,7 +3,7 @@
  * - 图标 / manifest：安装时预缓存
  * 改动策略后请把 VERSION 加一，旧缓存会在 activate 时清理。
  */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CORE = `notepad-core-${VERSION}`;
 const PRECACHE = [
   './',

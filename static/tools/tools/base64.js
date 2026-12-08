@@ -1,4 +1,4 @@
-/* 极限工具 · Base64  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
+/* 极限工具 · Base64  —  依赖外壳提供的公共函数：$ pane enc64 dec64 */
 (window.TOOLS??={}).base64=(()=>{
 /* ---------- Base64 ---------- */
 function b64(r){

@@ -2,275 +2,127 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8">
-    <link rel="icon" href="/favicon.ico">
-    <title>极限玩家·文字卡片便笺</title>
-    <meta name="Author" content="南极神">
-    <meta name="Keywords" content="极限玩家便笺">
-    <meta name="Description" content="字母加空格，引号换直角">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>极限玩家·文字卡片便笺</title>
     <style>
       :root {
         --ink: #1c1c26;
         --ink-soft: #47475a;
         --stone: #7a7a86;
-        --paper: rgba(252, 250, 245, 0.93);
+        --paper: rgba(252, 250, 245, 0.94);
         --paper-line: rgba(28, 28, 38, 0.06);
-        --seal: #a8342a;
-        --seal-dark: #822319;
+        --seal: #822319;
         --gold: #c9a961;
         --gold-soft: rgba(201, 169, 97, 0.35);
         --radius: 18px;
-        --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-          "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC",
-          "WenQuanYi Micro Hei", sans-serif;
-        --font-serif: "Times New Roman", "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC",
-          STSong, SimSun, serif;
-        --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New",
-          "PingFang SC", "Microsoft YaHei", "Noto Sans Mono CJK SC", monospace;
+        --font-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        --font-serif: "Times New Roman", "Songti SC", SimSun, serif;
+        --font-mono: ui-monospace, Menlo, Consolas, "PingFang SC", monospace;
       }
-      * {
-        box-sizing: border-box;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        *,
-        ::after,
-        ::before {
-          animation-duration: 0s !important;
-          transition-duration: 0s !important;
-        }
-      }
-
-      /* ---------- 页面骨架 ---------- */
-      html,
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
       body {
-        height: 100%;
-      }
-      body {
-        margin: 0;
         padding: 3vh 1.25rem;
         display: flex;
         justify-content: center;
         overflow: hidden;
         font-family: var(--font-sans);
         color: var(--ink);
-        background: #0b0b12 url(https://r2dl.ttti.cc/imgs/blog/texteditbg.webp) no-repeat center
-          center fixed;
-        background-size: cover;
+        background: #0b0b12 url(https://r2dl.ttti.cc/imgs/blog/texteditbg.webp) center/cover fixed;
       }
-      a,
-      a:active,
-      a:visited {
-        text-decoration: none;
-        color: rgba(255, 255, 255, 0.82);
-      }
-      a:hover {
-        color: #fff;
-      }
-      main {
-        width: 100%;
-        max-width: 700px;
-        display: flex;
-        flex-direction: column;
-        min-height: 0;
-      }
+      main { width: 100%; max-width: 700px; display: flex; flex-direction: column; min-height: 0; }
       .card {
         position: relative;
         flex: 1;
         min-height: 0;
         display: flex;
         flex-direction: column;
-        padding: 1.5rem 2.3rem 1.2rem;
+        padding: 1.4rem 2.1rem 1.1rem;
         background: var(--paper);
-        backdrop-filter: blur(14px) saturate(1.1);
-        -webkit-backdrop-filter: blur(14px) saturate(1.1);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
         border-radius: var(--radius);
         border: 1px solid rgba(255, 255, 255, 0.5);
-        box-shadow:
-          0 30px 60px -20px rgba(0, 0, 0, 0.55),
-          0 2px 0 rgba(255, 255, 255, 0.6) inset;
+        box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.55);
       }
-      .card::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: var(--radius);
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 18%);
-        pointer-events: none;
-      }
-
-      /* ---------- 工具栏 ---------- */
       .editor-toolbar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.35rem;
-        flex-shrink: 0;
-        margin-bottom: 0.9rem;
-        padding: 0.5rem 0.6rem;
-        background: rgba(255, 255, 255, 0.6);
+        gap: 0.3rem;
+        margin-bottom: 0.85rem;
+        padding: 0.45rem 0.55rem;
+        background: rgba(255, 255, 255, 0.65);
         border: 1px solid var(--paper-line);
         border-radius: 12px;
       }
-      .editor-toolbar button {
-        width: 30px;
+      .editor-toolbar button, .font-select {
         height: 30px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
         border: 0;
         border-radius: 7px;
         background: transparent;
         color: var(--ink-soft);
-        font-family: var(--font-sans);
-        font-size: 0.9rem;
+        font-family: inherit;
+        font-size: 0.85rem;
         cursor: pointer;
-        transition:
-          background 0.15s ease,
-          color 0.15s ease;
       }
-      .editor-toolbar button:hover {
+      .editor-toolbar button {
+        width: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .editor-toolbar button:hover, .font-select:hover {
         background: rgba(28, 28, 38, 0.08);
         color: var(--ink);
       }
-      .editor-toolbar button:focus-visible,
-      .font-select:focus-visible {
-        outline: 2px solid var(--gold);
-        outline-offset: 1px;
-      }
-      #btnConvert {
-        font-size: 0.82rem;
-        letter-spacing: -1px;
-      }
-      #btnOl {
-        font-weight: 600;
-      }
-      #btnOl,
-      #btnClearFmt {
-        font-size: 0.82rem;
-      }
-      .font-select {
-        appearance: none;
-        height: 30px;
-        padding: 0 1.4rem 0 0.5rem;
-        border: 0;
-        border-radius: 7px;
-        color: var(--ink-soft);
-        font-family: var(--font-sans);
-        font-size: 0.82rem;
-        cursor: pointer;
-        background-color: transparent;
-        background-image:
-          linear-gradient(45deg, transparent 50%, var(--stone) 50%),
-          linear-gradient(135deg, var(--stone) 50%, transparent 50%);
-        background-position:
-          right 0.7rem top 55%,
-          right 0.45rem top 55%;
-        background-size: 5px 5px;
-        background-repeat: no-repeat;
-      }
-      .font-select:hover {
-        background-color: rgba(28, 28, 38, 0.08);
-        color: var(--ink);
-      }
+      .font-select { padding: 0 0.45rem; font-size: 0.82rem; max-width: 96px; }
       .face-dot {
         display: block;
         width: 16px;
         height: 16px;
         border-radius: 50%;
-        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
       }
-
-      /* 下拉菜单 */
-      .toolbar-dropdown {
-        position: relative;
+      .face-dot.is-none::before {
+        content: "✕";
+        font-size: 9px;
+        display: block;
+        text-align: center;
+        line-height: 16px;
+        color: var(--stone);
       }
+      .toolbar-dropdown { position: relative; }
       .dropdown-menu {
         display: none;
-        flex-direction: column;
         position: absolute;
         top: calc(100% + 8px);
         right: 0;
         z-index: 40;
-        min-width: max-content;
-        padding: 4px;
+        padding: 6px;
         background: #fffdf8;
         border: 1px solid var(--paper-line);
         border-radius: 10px;
         box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.3);
       }
-      .dropdown-menu.show {
-        display: flex;
+      .dropdown-menu.show { display: flex; flex-direction: column; min-width: max-content; }
+      #exportMenu button { width: 100%; height: auto; padding: 0.45rem 1rem; justify-content: flex-start; }
+      .color-menu { flex-direction: row !important; flex-wrap: wrap; gap: 6px; max-width: 176px; }
+      .color-swatch {
+        width: 26px !important;
+        height: 26px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        border: 2px solid #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
       }
-      #exportMenu button {
-        width: 100%;
-        height: auto;
-        padding: 0.5rem 1rem;
-        border-radius: 6px;
-        font-size: 0.85rem;
-        white-space: nowrap;
-      }
-      .color-menu {
-        flex-direction: row;
-        flex-wrap: wrap;
-        min-width: auto;
-        max-width: 150px;
-        gap: 6px;
-        padding: 8px;
-      }
-      .color-menu .color-swatch {
-        width: 26px;
-        height: 26px;
-        padding: 0;
-        border-radius: 50%;
-        border: 2px solid rgba(255, 255, 255, 0.9);
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-        transition:
-          transform 0.15s ease,
-          box-shadow 0.15s ease,
-          border-color 0.15s ease;
-      }
-      .color-swatch:hover {
-        transform: translateY(-1px) scale(1.06);
-      }
-      .color-swatch.active {
-        border-color: var(--seal);
-        box-shadow:
-          0 0 0 2px var(--gold-soft),
-          0 1px 4px rgba(0, 0, 0, 0.18);
-      }
-      .color-menu .bg-swatch-add {
-        background: rgba(28, 28, 38, 0.04);
-        border: 1.5px dashed rgba(28, 28, 38, 0.3);
+      .color-swatch.active { border-color: var(--seal); box-shadow: 0 0 0 2px var(--gold-soft); }
+      .bg-swatch-add {
+        background: rgba(28, 28, 38, 0.05) !important;
+        border: 1.5px dashed rgba(28, 28, 38, 0.3) !important;
         color: var(--stone);
-        font-size: 0.9rem;
-        box-shadow: none;
+        box-shadow: none !important;
       }
-      .color-menu .bg-swatch-add:hover {
-        border-color: var(--gold);
-        color: var(--ink);
-        background: #fff;
-      }
-
-      #hlMenu {
-        max-width: 190px;
-      }
-      .color-menu .bg-none.active {
-        border: 2px solid var(--seal);
-        color: var(--ink);
-      }
-      .face-dot.is-none {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--stone);
-        font-size: 9px;
-        line-height: 1;
-      }
-      .face-dot.is-none::before {
-        content: "✕";
-      }
-
-      /* ---------- 编辑区 ---------- */
       .sheet {
         position: relative;
         flex: 1;
@@ -281,97 +133,37 @@
         background: #fffdf8;
         border: 1px solid var(--paper-line);
         border-radius: 14px;
-        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset;
-      }
-      .sheet-title {
-        flex-shrink: 0;
-        padding: 1.1rem 1.3rem 0;
       }
       .title-heading {
-        appearance: none;
         width: 100%;
-        margin: 0;
-        padding: 0.1rem 0.05rem 0.4rem;
+        padding: 1.1rem 1.3rem 0.4rem;
         border: 0;
         background: transparent;
-        font-family: var(--font-sans);
+        font-family: inherit;
         font-size: 1.35rem;
-        line-height: 1.3;
-        letter-spacing: 0.02em;
+        font-weight: 600;
         color: var(--ink);
         outline: 0;
       }
-      .title-heading::placeholder {
-        color: #b7b3a6;
-        font-weight: 400;
-      }
-      .sheet-rule {
-        flex-shrink: 0;
-        height: 1px;
-        margin: 0 1.3rem 0.6rem;
-        background: linear-gradient(90deg, var(--gold-soft), transparent 70%);
-      }
+      .title-heading::placeholder, .editor:empty::before { color: #b7b3a6; font-weight: 400; }
+      .sheet-rule { height: 1px; margin: 0 1.3rem 0.6rem; background: linear-gradient(90deg, var(--gold-soft), transparent 70%); }
       .editor {
-        display: block;
         flex: 1;
         width: 100%;
-        min-height: 96px;
         padding: 0 1.3rem 1.2rem;
-        border: 0;
         outline: 0;
         overflow-y: auto;
         scrollbar-width: none;
-        font-family: var(--font-sans);
-      }
-      .editor::-webkit-scrollbar {
-        display: none;
-      }
-      .editor:empty::before {
-        content: attr(data-placeholder);
-        color: #b7b3a6;
-      }
-
-      /* 编辑区与截图正文共用的排版，保证两边行距、列表一致 */
-      .editor,
-      .shot-body {
         font-size: 1.05rem;
         line-height: 2.05rem;
-        color: var(--ink);
-        background: repeating-linear-gradient(
-          to bottom,
-          transparent 0,
-          transparent 2.05rem,
-          var(--paper-line) 2.05rem,
-          var(--paper-line) calc(2.05rem + 1px)
-        );
+        word-break: break-word;
+        background: repeating-linear-gradient(to bottom, transparent 0, transparent 2.05rem, var(--paper-line) 2.05rem, var(--paper-line) calc(2.05rem + 1px));
       }
-      .editor div,
-      .editor p,
-      .shot-body div,
-      .shot-body p {
-        margin: 0;
-      }
-      .editor ol,
-      .editor ul,
-      .shot-body ol,
-      .shot-body ul {
-        margin: 0.3em 0 0.3em 1.4em;
-        padding: 0;
-      }
-      .editor li,
-      .shot-body li {
-        margin: 0.15em 0;
-      }
-      /* 高亮：半透明 + 圆角，折行时每一行各自成块（编辑区与截图共用） */
-      .editor span[style*="background-color"],
-      .shot-body span[style*="background-color"] {
-        padding: 0.1em 0;
-        border-radius: 0.28em;
-        -webkit-box-decoration-break: clone;
-        box-decoration-break: clone;
-      }
-
-      /* 内容超出时的下箭头 */
+      .editor::-webkit-scrollbar { display: none; }
+      .editor:empty::before { content: attr(data-placeholder); }
+      .editor div, .editor p { margin: 0; }
+      .editor ol, .editor ul { margin: 0.25em 0 0.25em 1.4em; padding: 0; }
+      .editor span[style*="background-color"] { padding: 0.1em 0; border-radius: 0.28em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
       .scroll-hint {
         position: absolute;
         left: 50%;
@@ -379,210 +171,36 @@
         transform: translateX(-50%);
         width: 30px;
         height: 30px;
-        padding: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
         border: 0;
         border-radius: 50%;
         background: rgba(28, 28, 38, 0.55);
-        cursor: pointer;
+        color: #fff;
         opacity: 0;
         pointer-events: none;
-        transition:
-          opacity 0.2s ease,
-          background 0.15s ease;
-        animation: hint-bounce 1.6s ease-in-out infinite;
-      }
-      .scroll-hint.show {
-        opacity: 1;
-        pointer-events: auto;
-      }
-      .scroll-hint:hover {
-        background: rgba(28, 28, 38, 0.8);
-      }
-      .scroll-hint::before {
-        content: "";
-        width: 8px;
-        height: 8px;
-        border-right: 2px solid #fff;
-        border-bottom: 2px solid #fff;
-        transform: translateY(-2px) rotate(45deg);
-      }
-      @keyframes hint-bounce {
-        50% {
-          margin-bottom: -4px;
-        }
-      }
-
-      /* 状态栏 */
-      .meta-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 0.6rem;
-        font-family: var(--font-mono);
-        font-size: 0.78rem;
-        color: var(--stone);
-      }
-      .counts-detail {
-        opacity: 0.85;
-      }
-      .status {
-        min-height: 1.1em;
-        color: var(--seal-dark);
-        font-weight: 600;
-        opacity: 0;
-        transition: opacity 0.25s ease;
-      }
-      .status.show {
-        opacity: 1;
-      }
-
-      /* ---------- 页面宽度弹窗 ---------- */
-      .width-pop {
-        display: none;
-        position: fixed;
-        inset: 0;
-        z-index: 100;
-        align-items: center;
-        justify-content: center;
-        background: rgba(11, 11, 18, 0.22);
-      }
-      .width-pop.show {
-        display: flex;
-      }
-      .width-panel {
-        width: min(90vw, 340px);
-        padding: 1rem 1.2rem 0.9rem;
-        background: #fffdf8;
-        border: 1px solid var(--paper-line);
-        border-radius: 14px;
-        box-shadow: 0 24px 48px -14px rgba(0, 0, 0, 0.45);
-      }
-      .bg-grid {
-        display: flex;
-        justify-content: center;
-        max-width: none;
-        gap: 10px;
-        padding: 0 0 1rem;
-      }
-      .bg-grid .color-swatch {
-        width: 30px;
-        height: 30px;
-      }
-      .pop-row {
-        display: flex;
-        align-items: center;
-        gap: 0.7rem;
-        margin-bottom: 0.8rem;
-        font-size: 0.82rem;
-        color: var(--ink-soft);
-        white-space: nowrap;
-      }
-      .pop-row input {
-        flex: 1;
-        min-width: 0;
-        accent-color: var(--seal);
         cursor: pointer;
-        outline: 0;
+        transition: opacity 0.2s;
       }
-      .pop-row > span:first-child {
-        min-width: 4.2em;
-      }
-      .pop-row > span:last-child {
-        min-width: 4.5ch;
-        text-align: right;
-        font-family: var(--font-mono);
-        color: var(--ink);
-      }
-      .corner-row {
-        display: flex;
-        justify-content: center;
-        margin-top: 1rem;
-      }
-      .seg {
-        display: flex;
-        gap: 2px;
-        padding: 2px;
-        background: rgba(28, 28, 38, 0.06);
-        border-radius: 8px;
-      }
-      .seg button {
-        padding: 0.25rem 0.8rem;
-        border: 0;
-        border-radius: 6px;
-        background: transparent;
-        color: var(--ink-soft);
-        cursor: pointer;
-      }
-      .seg button.active {
-        background: #fff;
-        color: var(--ink);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-      }
-
-      /* ---------- 截图（离屏渲染） ---------- */
-      .shot-host {
-        position: fixed;
-        left: -99999px;
-        top: 0;
-        pointer-events: none;
-      }
-      .shot {
-        display: block;
-        padding: 30px; /* 实际外边距、阴影由脚本按“阴影”滑杆计算 */
-      }
-      .shot-card {
-        padding: 1.4rem 1.5rem 1.1rem;
-        background: #fffdf8;
-        border-radius: 18px;
-      }
-      .shot-title {
-        font-family: var(--font-sans);
-        font-size: 1.35rem;
-        line-height: 1.3;
-        letter-spacing: 0.02em;
-        color: var(--ink);
-        white-space: pre-wrap; /* 保留标题开头的空格 */
-        overflow-wrap: anywhere;
-      }
-      .shot-rule {
-        height: 1px;
-        margin: 0.5rem 0 0.6rem;
-        background: linear-gradient(90deg, rgba(201, 169, 97, 0.55), transparent 70%);
-      }
-      .shot-body {
-        word-break: break-word;
-      }
-      .shot-date {
-        margin-top: 0.7rem;
-        text-align: right;
-        font-family: var(--font-mono);
-        font-size: 0.7rem;
-        letter-spacing: 0.03em;
-        color: var(--stone);
-        opacity: 0.85;
-      }
-
+      .scroll-hint.show { opacity: 1; pointer-events: auto; }
+      .meta-row { display: flex; justify-content: space-between; margin-top: 0.55rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--stone); }
+      .status { color: var(--seal); font-weight: 600; opacity: 0; transition: opacity 0.25s; }
+      .status.show { opacity: 1; }
+      .width-pop { display: none; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; background: rgba(11, 11, 18, 0.28); }
+      .width-pop.show { display: flex; }
+      .width-panel { width: min(90vw, 340px); padding: 1.1rem 1.2rem; background: #fffdf8; border-radius: 14px; box-shadow: 0 24px 48px -14px rgba(0, 0, 0, 0.45); }
+      .bg-grid { display: flex; justify-content: center; gap: 9px; max-width: none !important; padding-bottom: 1rem; }
+      .pop-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.8rem; font-size: 0.82rem; color: var(--ink-soft); }
+      .pop-row input { flex: 1; accent-color: var(--seal); }
+      .pop-row > span:last-child { min-width: 4.5ch; text-align: right; font-family: var(--font-mono); color: var(--ink); }
+      .corner-row { display: flex; justify-content: center; }
+      .seg { display: flex; gap: 2px; padding: 2px; background: rgba(28, 28, 38, 0.06); border-radius: 8px; }
+      .seg button { padding: 0.25rem 0.85rem; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+      .seg button.active { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
       @media (max-width: 640px) {
-        .card {
-          padding: 1.4rem 1.25rem 1.0rem;
-        }
-        .title-heading {
-          font-size: 1.2rem;
-        }
-        .editor {
-          font-size: 1rem;
-        }
-        .editor-toolbar {
-          gap: 0.25rem;
-          padding: 0.4rem;
-        }
-        .editor-toolbar button {
-          width: 27px;
-          height: 27px;
-        }
+        body { padding: 1.5vh 0.75rem; }
+        .card { padding: 1rem; }
+        .title-heading { font-size: 1.2rem; padding: 0.9rem 1rem 0.35rem; }
+        .editor { font-size: 1rem; padding: 0 1rem 1rem; }
+        .editor-toolbar button { width: 28px; height: 28px; }
       }
     </style>
   </head>
@@ -590,31 +208,32 @@
     <main>
       <div class="card">
         <div class="editor-toolbar" id="editorToolbar">
-          <select id="fontSelect" class="font-select" title="字体（作用于光标所在的标题或正文）"></select>
-          <button type="button" data-cmd="bold" title="加粗"><strong>B</strong></button>
-          <button type="button" data-cmd="italic" title="斜体"><em>I</em></button>
-          <button type="button" id="btnConvert" title="转换（加空格 · 引号转直角）">「」</button>
-          <button type="button" id="btnUl" data-cmd="insertUnorderedList" title="无序列表">≡</button>
-          <button type="button" id="btnOl" data-cmd="insertOrderedList" title="有序列表">1.</button>
+          <select id="fontSelect" class="font-select" title="字体（作用于标题或正文）">
+            <option value="sans">黑体</option>
+            <option value="serif">宋体</option>
+            <option value="mono">等宽</option>
+            <option value="__sys__">系统</option>
+          </select>
+          <button type="button" data-cmd="bold" title="加粗"><b>B</b></button>
+          <button type="button" data-cmd="italic" title="斜体"><i>I</i></button>
+          <button type="button" id="btnConvert" title="加空格 · 引号转直角">「」</button>
+          <button type="button" data-cmd="insertUnorderedList" title="无序列表">≡</button>
+          <button type="button" data-cmd="insertOrderedList" title="有序列表">1.</button>
           <button type="button" id="btnClearFmt" title="清除格式">Tx</button>
           <button type="button" id="btnClear" title="清空">✕</button>
-
           <div class="toolbar-dropdown">
-            <button type="button" title="高亮">
-              <span class="face-dot" id="hlFaceDot" style="background: #ffd43b"></span>
-            </button>
+            <button type="button" data-menu="hlMenu" title="高亮"><span class="face-dot" id="hlFaceDot" style="background:#ffd43b"></span></button>
             <div class="dropdown-menu color-menu" id="hlMenu">
-              <button type="button" class="color-swatch" data-color="#ffd43b" style="background: #ffd43b" title="黄色高亮"></button>
-              <button type="button" class="color-swatch" data-color="#51cf66" style="background: #51cf66" title="绿色高亮"></button>
-              <button type="button" class="color-swatch" data-color="#4dabf7" style="background: #4dabf7" title="蓝色高亮"></button>
-              <button type="button" class="color-swatch" data-color="#f783ac" style="background: #f783ac" title="粉色高亮"></button>
+              <button type="button" class="color-swatch" data-hl="#ffd43b" style="background:#ffd43b" title="黄"></button>
+              <button type="button" class="color-swatch" data-hl="#51cf66" style="background:#51cf66" title="绿"></button>
+              <button type="button" class="color-swatch" data-hl="#4dabf7" style="background:#4dabf7" title="蓝"></button>
+              <button type="button" class="color-swatch" data-hl="#f783ac" style="background:#f783ac" title="粉"></button>
+              <button type="button" class="color-swatch bg-swatch-add" data-hl="transparent" title="取消高亮"><span class="face-dot is-none"></span></button>
             </div>
           </div>
-
-          <button type="button" id="btnBg" title="截图背景 · 阴影 · 页面宽度"><span class="face-dot" id="bgFaceDot" style="background: #e8e1d3"></span></button>
-
+          <button type="button" id="btnBg" title="背景·阴影·页宽"><span class="face-dot" id="bgFaceDot" style="background:#e8e1d3"></span></button>
           <div class="toolbar-dropdown">
-            <button type="button" title="导出">↓</button>
+            <button type="button" data-menu="exportMenu" title="导出">↓</button>
             <div class="dropdown-menu" id="exportMenu">
               <button type="button" id="btnCopy">复制</button>
               <button type="button" id="btnDownload">下载</button>
@@ -625,43 +244,40 @@
         </div>
 
         <div class="sheet">
-          <div class="sheet-title">
-            <input type="text" id="shotTitle" class="title-heading" placeholder="标题" maxlength="40">
-          </div>
+          <input type="text" id="shotTitle" class="title-heading" placeholder="标题" maxlength="40">
           <div class="sheet-rule"></div>
           <div id="copy" class="editor" contenteditable="true" data-placeholder="内容"></div>
-          <button type="button" id="scrollHint" class="scroll-hint" aria-label="向下滚动" title="向下滚动"></button>
+          <button type="button" id="scrollHint" class="scroll-hint" aria-label="向下滚动">↓</button>
         </div>
 
         <div class="meta-row">
           <span class="status" id="status"></span>
-          <span class="counts-detail" id="countsDetail"></span>
+          <span id="countsDetail"></span>
         </div>
       </div>
-
     </main>
 
     <div class="width-pop" id="widthPop">
-      <div class="width-panel" role="dialog" aria-label="截图背景与页面设置">
+      <div class="width-panel">
         <div class="color-menu bg-grid" id="bgMenu">
-          <button type="button" class="color-swatch bg-swatch active" title="稿纸" style="background: #e8e1d3"></button>
-          <button type="button" class="color-swatch bg-swatch" title="印痕" style="background: linear-gradient(135deg, #7a1f16, #c9a961)"></button>
-          <button type="button" class="color-swatch bg-swatch" title="墨蓝" style="background: linear-gradient(135deg, #101d33, #3d5a80)"></button>
-          <button type="button" class="color-swatch bg-swatch" title="松石" style="background: linear-gradient(135deg, #0d3b3a, #3f8f80)"></button>
-          <button type="button" class="color-swatch bg-swatch" title="暮色" style="background: linear-gradient(135deg, #2a1a3d, #7a4f8f)"></button>
-          <button type="button" class="color-swatch bg-swatch-add" id="btnAddImage" title="上传本地图片作为背景">+</button>
-          <button type="button" class="color-swatch bg-swatch bg-swatch-add bg-none" title="无背景（透明）" data-bg="transparent">-</button>
+          <button type="button" class="color-swatch bg-swatch active" data-bg="#e8e1d3" style="background:#e8e1d3"></button>
+          <button type="button" class="color-swatch bg-swatch" data-bg="#7a1f16,#c9a961" style="background:linear-gradient(135deg,#7a1f16,#c9a961)"></button>
+          <button type="button" class="color-swatch bg-swatch" data-bg="#101d33,#3d5a80" style="background:linear-gradient(135deg,#101d33,#3d5a80)"></button>
+          <button type="button" class="color-swatch bg-swatch" data-bg="#0d3b3a,#3f8f80" style="background:linear-gradient(135deg,#0d3b3a,#3f8f80)"></button>
+          <button type="button" class="color-swatch bg-swatch" data-bg="#2a1a3d,#7a4f8f" style="background:linear-gradient(135deg,#2a1a3d,#7a4f8f)"></button>
+          <button type="button" class="color-swatch bg-swatch-add" id="btnAddImage" title="上传背景图">+</button>
+          <button type="button" class="color-swatch bg-swatch bg-swatch-add" data-bg="transparent" title="透明"><span class="face-dot is-none"></span></button>
           <input type="file" id="bgImageInput" accept="image/*" hidden>
         </div>
         <div class="pop-row">
           <span>阴影</span>
-          <input type="range" id="shadowSlider" min="0" max="100" step="1" value="60" aria-label="截图阴影强度">
+          <input type="range" id="shadowSlider" min="0" max="100" value="60">
           <span id="shadowValue">60</span>
         </div>
         <div class="pop-row">
           <span>页宽</span>
           <input type="range" id="widthSlider" min="480" max="1200" step="10" value="700">
-          <span id="widthValue"></span>
+          <span id="widthValue">700px</span>
         </div>
         <div class="corner-row">
           <div class="seg">
@@ -672,560 +288,418 @@
       </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script>
       (() => {
         "use strict";
-
         const $ = (id) => document.getElementById(id);
-        const editor = $("copy");
-        const titleInput = $("shotTitle");
-        const toolbar = $("editorToolbar");
-        const statusEl = $("status");
-        const countsEl = $("countsDetail");
-        const scrollHint = $("scrollHint");
+        const editor = $("copy"), titleInput = $("shotTitle"), fontSelect = $("fontSelect");
+        const FONT_MAP = {
+          sans: getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim(),
+          serif: getComputedStyle(document.documentElement).getPropertyValue("--font-serif").trim(),
+          mono: getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim(),
+        };
+        const fonts = { title: FONT_MAP.sans, body: FONT_MAP.sans };
+        let fontTarget = "body", activeBg = "#e8e1d3", bgImg = null, roundCards = true, soupBusy = false, toastTimer;
 
-        // 字体栈统一来自 CSS 变量，避免两处重复维护
-        const rootStyle = getComputedStyle(document.documentElement);
-        const cssVar = (name) => rootStyle.getPropertyValue(name).replace(/\s+/g, " ").trim();
-        const FONT_SANS = cssVar("--font-sans");
-        const FONT_SERIF = cssVar("--font-serif");
-        const FONT_MONO = cssVar("--font-mono");
-        // 标题、正文各自记录字体；下拉框作用于最近获得焦点的那一个
-        const fonts = { title: FONT_SANS, body: FONT_SANS };
-        let fontTarget = "body";
-
-        /* ---------- 通用工具 ---------- */
-
-        let toastTimer;
-        function toast(message) {
-          statusEl.textContent = message;
-          statusEl.classList.add("show");
+        const toast = (msg) => {
+          const el = $("status");
+          el.textContent = msg;
+          el.classList.add("show");
           clearTimeout(toastTimer);
-          toastTimer = setTimeout(() => statusEl.classList.remove("show"), 1800);
-        }
+          toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+        };
 
-        function download(blob, filename) {
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = filename;
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          URL.revokeObjectURL(url);
-        }
+        const saveBlob = (blob, name) => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = name;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 500);
+        };
 
-        function updateCounts() {
-          const text = editor.textContent;
-          const count = (re) => (text.match(re) || []).length;
-          countsEl.textContent =
-            "数字 " + count(/\d/g) + " · 英文 " + count(/[a-zA-Z]/g) + " · 中文 " + count(/[\u4e00-\u9fa5]/g);
-        }
-
-        // 内容超出可视高度且没滚到底时，显示下箭头
-        function updateScrollHint() {
-          scrollHint.classList.toggle(
-            "show",
-            editor.scrollHeight - editor.scrollTop - editor.clientHeight > 4,
-          );
-        }
-
-        function refresh() {
-          updateCounts();
-          updateScrollHint();
-        }
-
-        /* ---------- 下拉菜单 ---------- */
-
-        const menus = [];
-        document.querySelectorAll(".toolbar-dropdown").forEach((wrap) => {
-          const toggle = wrap.querySelector("button");
-          const menu = wrap.querySelector(".dropdown-menu");
-          menus.push({ wrap, menu });
-          toggle.addEventListener("click", (event) => {
-            event.stopPropagation();
-            const willOpen = !menu.classList.contains("show");
-            menus.forEach((item) => item.menu.classList.remove("show"));
-            if (willOpen) menu.classList.add("show");
-          });
-        });
-        document.addEventListener("click", (event) => {
-          menus.forEach(({ wrap, menu }) => {
-            if (!wrap.contains(event.target)) menu.classList.remove("show");
-          });
-        });
-
-        // 导出菜单：点任意项后收起
-        $("exportMenu").addEventListener("click", (event) => {
-          if (event.target.closest("button")) $("exportMenu").classList.remove("show");
-        });
-
-        // 点工具栏按钮时不抢走编辑区的选区
-        toolbar.querySelectorAll("button").forEach((button) => {
-          button.addEventListener("mousedown", (event) => event.preventDefault());
-        });
-
-        /* ---------- 字体 ---------- */
-
-        const fontSelect = $("fontSelect");
-        const SYSTEM_FONTS = "__system__";
-
-        function addFontOption(label, value, before) {
-          const option = document.createElement("option");
-          option.value = value;
-          option.textContent = label;
-          fontSelect.insertBefore(option, before || null);
-          return option;
-        }
-        addFontOption("黑体", FONT_SANS);
-        addFontOption("宋体", FONT_SERIF);
-        addFontOption("等宽", FONT_MONO);
-        const systemOption = addFontOption("系统", SYSTEM_FONTS);
-
-        const fontTargets = { title: titleInput, body: editor };
-        const fontTargetNames = { title: "标题", body: "正文" };
-
-        function setFontTarget(name) {
-          fontTarget = name;
-          fontSelect.value = fonts[name];
-        }
-        titleInput.addEventListener("focus", () => setFontTarget("title"));
-        editor.addEventListener("focus", () => setFontTarget("body"));
-
-        function applyFont(value) {
-          fonts[fontTarget] = value;
-          fontTargets[fontTarget].style.fontFamily = value;
-          fontSelect.value = value;
-          fontTargets[fontTarget].focus();
-        }
-
-        fontSelect.addEventListener("change", async () => {
-          if (fontSelect.value !== SYSTEM_FONTS) {
-            applyFont(fontSelect.value);
-            return toast(fontTargetNames[fontTarget] + "字体：" + fontSelect.selectedOptions[0].textContent);
+        const refresh = () => {
+          const t = editor.textContent;
+          let d = 0, e = 0, c = 0;
+          for (let i = 0; i < t.length; i++) {
+            const code = t.charCodeAt(i);
+            if (code >= 48 && code <= 57) d++;
+            else if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122)) e++;
+            else if (code >= 0x4e00 && code <= 0x9fa5) c++;
           }
+          $("countsDetail").textContent = `数字 ${d} · 英文 ${e} · 中文 ${c}`;
+          $("scrollHint").classList.toggle("show", editor.scrollHeight - editor.scrollTop - editor.clientHeight > 4);
+        };
 
-          fontSelect.value = fonts[fontTarget];
-          if (!window.queryLocalFonts) {
-            return toast("当前浏览器不支持读取系统字体（Chrome/Edge 最新版可用）");
-          }
-          try {
-            const fonts = await window.queryLocalFonts();
-            const families = [...new Set(fonts.map((font) => font.family))].sort((a, b) =>
-              a.localeCompare(b, "zh"),
-            );
-            if (!families.length) return toast("未找到系统字体");
-            families.forEach((name) => addFontOption(name, JSON.stringify(name), systemOption));
-            systemOption.remove();
-            applyFont(JSON.stringify(families[0]));
-            toast("已加载 " + families.length + " 个系统字体");
-          } catch (error) {
-            toast("未获得系统字体读取权限");
-          }
-        });
+        const closeMenus = (except) => {
+          document.querySelectorAll(".dropdown-menu.show").forEach((m) => m.id !== except && m.classList.remove("show"));
+        };
 
-        /* ---------- 格式命令 ---------- */
+        const setFont = (val) => {
+          fonts[fontTarget] = val;
+          const el = fontTarget === "title" ? titleInput : editor;
+          el.style.fontFamily = FONT_MAP[val] || val;
+          fontSelect.value = val;
+          el.focus();
+        };
 
-        function exec(command, value) {
-          editor.focus();
-          document.execCommand(command, false, value);
-          refresh();
-        }
-
-        toolbar.querySelectorAll("button[data-cmd]").forEach((button) => {
-          button.addEventListener("click", () => exec(button.dataset.cmd));
-        });
-
-        // 高亮色
-        const hlFaceDot = $("hlFaceDot");
-        const hlSwatches = $("hlMenu").querySelectorAll(".color-swatch");
-        function hexToRgba(hex, alpha) {
-          const n = parseInt(hex.slice(1), 16);
-          return "rgba(" + (n >> 16) + ", " + ((n >> 8) & 255) + ", " + (n & 255) + ", " + alpha + ")";
-        }
-        // 半透明底色：文字保持清晰，下面的横线也不会被盖住
-        function applyHighlight(color) {
-          editor.focus();
-          const value = hexToRgba(color, 0.42);
-          document.execCommand("styleWithCSS", false, true);
-          document.execCommand("hiliteColor", false, value) || document.execCommand("backColor", false, value);
-          document.execCommand("styleWithCSS", false, false);
-          refresh();
-        }
-        hlSwatches.forEach((swatch) => {
-          swatch.addEventListener("click", () => {
-            hlFaceDot.style.background = swatch.dataset.color;
-            applyHighlight(swatch.dataset.color);
-            $("hlMenu").classList.remove("show");
-          });
-        });
-
-        // 清除格式：有选区只清选区，否则清整篇
-        $("btnClearFmt").addEventListener("click", () => {
-          editor.focus();
-          const selection = window.getSelection();
-          const useWhole =
-            !selection.rangeCount || selection.isCollapsed || !editor.contains(selection.anchorNode);
-          if (useWhole) {
-            const range = document.createRange();
-            range.selectNodeContents(editor);
-            selection.removeAllRanges();
-            selection.addRange(range);
-          }
-          document.execCommand("removeFormat");
-          document.execCommand("unlink");
-          if (useWhole) selection.collapseToEnd();
-          refresh();
-          toast("已清除格式");
-        });
-
-        // 清空：标题和内容一起
-        $("btnClear").addEventListener("click", () => {
-          editor.innerHTML = "";
-          titleInput.value = "";
-          refresh();
-          editor.focus();
-        });
-
-        // 加空格 · 引号转直角
-        function convertText(root) {
-          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-          const nodes = [];
-          for (let node; (node = walker.nextNode()); ) nodes.push(node);
-
-          nodes.forEach((node) => {
-            node.data = node.data
-              .replace(/([\u4E00-\u9FA3])([A-Za-z0-9\(\[\{@#])/g, "$1 $2")
-              .replace(/([A-Za-z0-9\.,!@#%?\)\]\}])([\u4E00-\u9FA3])/g, "$1 $2")
-              .replace(/([〔〕（）。，！？《》—“”「」]) +/g, "$1")
-              .replace(/ +([〔〕（）。，！？《》—“”「」])/g, "$1")
-              .replace(/ +/g, " ")
-              .replace(/“/g, "「")
-              .replace(/”/g, "」")
-              .replace(/‘/g, "『")
-              .replace(/’/g, "』");
-          });
-
-          // 相邻文本节点交界处（如加粗前后）补空格
-          const cjk = /[\u4E00-\u9FA3]/;
-          const alnum = /[A-Za-z0-9]/;
-          for (let i = 1; i < nodes.length; i++) {
-            const prev = nodes[i - 1].data;
-            const next = nodes[i].data;
-            if (!prev || !next) continue;
-            const last = prev.slice(-1);
-            const first = next.charAt(0);
-            if ((cjk.test(last) && alnum.test(first)) || (alnum.test(last) && cjk.test(first))) {
-              nodes[i].data = " " + next;
+        // 富文本 DOM 解析为段落与样式片段，供 Canvas 精确绘制加粗/斜体/高亮/列表
+        const parseRichBlocks = (root) => {
+          const blocks = [];
+          const walkInline = (node, style, out) => {
+            if (node.nodeType === 3) {
+              if (node.data) out.push({ text: node.data, ...style });
+              return;
             }
-          }
-        }
-        $("btnConvert").addEventListener("click", () => {
-          convertText(editor);
-          refresh();
-          toast("已转换");
-        });
-
-        /* ---------- 截图背景 ---------- */
-
-        const bgMenu = $("bgMenu");
-        const bgFaceDot = $("bgFaceDot");
-        const addImageButton = $("btnAddImage");
-        const bgImageInput = $("bgImageInput");
-        let activeBgSwatch = bgMenu.querySelector(".bg-swatch.active");
-        // 截图实际使用的背景：“无背景”用 data-bg 标成透明，其余直接取色块样式
-        const bgOf = (swatch) => swatch.dataset.bg || swatch.style.background;
-
-        const shadowSlider = $("shadowSlider");
-        const shadowValue = $("shadowValue");
-        shadowSlider.addEventListener("input", () => (shadowValue.textContent = shadowSlider.value));
-
-        function selectBackground(swatch) {
-          activeBgSwatch.classList.remove("active");
-          swatch.classList.add("active");
-          activeBgSwatch = swatch;
-          bgFaceDot.style.background = swatch.style.background;
-          bgFaceDot.classList.toggle("is-none", swatch.dataset.bg === "transparent");
-        }
-        bgMenu.querySelectorAll(".bg-swatch").forEach((swatch) => {
-          swatch.addEventListener("click", () => selectBackground(swatch));
-        });
-
-        addImageButton.addEventListener("click", () => bgImageInput.click());
-        bgImageInput.addEventListener("change", () => {
-          const file = bgImageInput.files && bgImageInput.files[0];
-          bgImageInput.value = "";
-          if (!file) return;
-          if (!file.type.startsWith("image/")) return toast("请选择图片文件");
-
-          const reader = new FileReader();
-          reader.onload = () => {
-            const swatch = document.createElement("button");
-            swatch.type = "button";
-            swatch.className = "color-swatch bg-swatch";
-            swatch.title = "本地图片";
-            swatch.style.background = 'url("' + reader.result + '") center/cover no-repeat';
-            swatch.addEventListener("click", () => selectBackground(swatch));
-            addImageButton.before(swatch);
-            selectBackground(swatch);
-            toast("已添加背景图");
+            if (node.nodeType !== 1) return;
+            if (node.tagName === "BR") return out.push({ text: "\n", ...style });
+            const st = getComputedStyle(node);
+            const next = {
+              bold: style.bold || Number(st.fontWeight) >= 600 || node.tagName === "B" || node.tagName === "STRONG",
+              italic: style.italic || st.fontStyle === "italic" || node.tagName === "I" || node.tagName === "EM",
+              bg: st.backgroundColor && st.backgroundColor !== "rgba(0, 0, 0, 0)" && st.backgroundColor !== "transparent" ? st.backgroundColor : style.bg,
+            };
+            node.childNodes.forEach((c) => walkInline(c, next, out));
           };
-          reader.onerror = () => toast("图片读取失败，请重试");
-          reader.readAsDataURL(file);
+
+          const pushRuns = (nodes, prefix = "") => {
+            const runs = prefix ? [{ text: prefix, bold: false, italic: false, bg: "" }] : [];
+            nodes.forEach((n) => walkInline(n, { bold: false, italic: false, bg: "" }, runs));
+            blocks.push({ runs, indent: prefix ? 22 : 0 });
+          };
+
+          let inlineBuf = [];
+          const flushInline = () => {
+            if (inlineBuf.length) { pushRuns(inlineBuf); inlineBuf = []; }
+          };
+
+          root.childNodes.forEach((node) => {
+            if (node.nodeType === 1 && (node.tagName === "UL" || node.tagName === "OL")) {
+              flushInline();
+              let idx = 1;
+              node.querySelectorAll(":scope > li").forEach((li) => {
+                pushRuns([...li.childNodes], node.tagName === "OL" ? `${idx++}. ` : "• ");
+              });
+            } else if (node.nodeType === 1 && (node.tagName === "DIV" || node.tagName === "P")) {
+              flushInline();
+              pushRuns([...node.childNodes]);
+            } else {
+              inlineBuf.push(node);
+            }
+          });
+          flushInline();
+          return blocks.length ? blocks : [{ runs: [{ text: "", bold: false, italic: false, bg: "" }], indent: 0 }];
+        };
+
+        $("editorToolbar").addEventListener("mousedown", (e) => e.target.closest("button") && e.preventDefault());
+        $("editorToolbar").addEventListener("click", (e) => {
+          const btn = e.target.closest("button");
+          if (!btn) return;
+          if (btn.dataset.menu) {
+            const m = $(btn.dataset.menu);
+            const open = !m.classList.contains("show");
+            closeMenus(open ? btn.dataset.menu : null);
+            m.classList.toggle("show", open);
+            return;
+          }
+          closeMenus();
+          if (btn.dataset.cmd) {
+            editor.focus();
+            document.execCommand(btn.dataset.cmd);
+            return refresh();
+          }
+          if (btn.id === "btnConvert") {
+            const w = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT), nodes = [];
+            for (let n; (n = w.nextNode()); ) nodes.push(n);
+            nodes.forEach((n) => {
+              n.data = n.data
+                .replace(/([\u4e00-\u9fa5])([A-Za-z0-9([{@])/g, "$1 $2")
+                .replace(/([A-Za-z0-9.,!?@%)\]}])([\u4e00-\u9fa5])/g, "$1 $2")
+                .replace(/ +([〔〕（）。，！？《》—“”「」])/g, "$1")
+                .replace(/([〔〕（）。，！？《》—“”「」]) +/g, "$1")
+                .replace(/ +/g, " ")
+                .replace(/“/g, "「").replace(/”/g, "」").replace(/‘/g, "『").replace(/’/g, "』");
+            });
+            for (let i = 1; i < nodes.length; i++) {
+              const a = nodes[i - 1].data.slice(-1), b = nodes[i].data.charAt(0);
+              if ((/[\u4e00-\u9fa5]/.test(a) && /[A-Za-z0-9]/.test(b)) || (/[A-Za-z0-9]/.test(a) && /[\u4e00-\u9fa5]/.test(b))) {
+                nodes[i].data = " " + nodes[i].data;
+              }
+            }
+            refresh();
+            return toast("已转换");
+          }
+          if (btn.id === "btnClearFmt") {
+            editor.focus();
+            const sel = getSelection();
+            if (!sel.rangeCount || sel.isCollapsed || !editor.contains(sel.anchorNode)) {
+              const r = document.createRange();
+              r.selectNodeContents(editor);
+              sel.removeAllRanges();
+              sel.addRange(r);
+            }
+            document.execCommand("removeFormat");
+            document.execCommand("unlink");
+            refresh();
+            return toast("已清除格式");
+          }
+          if (btn.id === "btnClear") {
+            editor.innerHTML = "";
+            titleInput.value = "";
+            refresh();
+            editor.focus();
+          }
+          if (btn.id === "btnBg") $("widthPop").classList.add("show");
         });
 
-        /* ---------- 导出：复制 / 下载 / 截图 ---------- */
+        $("hlMenu").addEventListener("click", (e) => {
+          const sw = e.target.closest("[data-hl]");
+          if (!sw) return;
+          const hex = sw.dataset.hl;
+          const isClear = hex === "transparent";
+          $("hlFaceDot").style.background = isClear ? "transparent" : hex;
+          $("hlFaceDot").classList.toggle("is-none", isClear);
+          let val = "transparent";
+          if (!isClear) {
+            const n = parseInt(hex.slice(1), 16);
+            val = `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},0.42)`;
+          }
+          editor.focus();
+          document.execCommand("styleWithCSS", false, true);
+          document.execCommand("hiliteColor", false, val);
+          document.execCommand("styleWithCSS", false, false);
+          closeMenus();
+          refresh();
+        });
+
+        titleInput.addEventListener("focus", () => { fontTarget = "title"; fontSelect.value = fonts.title; });
+        editor.addEventListener("focus", () => { fontTarget = "body"; fontSelect.value = fonts.body; });
+        fontSelect.addEventListener("change", async () => {
+          if (fontSelect.value !== "__sys__") return setFont(fontSelect.value);
+          fontSelect.value = fonts[fontTarget];
+          if (!window.queryLocalFonts) return toast("浏览器不支持系统字体");
+          try {
+            const list = [...new Set((await window.queryLocalFonts()).map((f) => f.family))].sort((a, b) => a.localeCompare(b, "zh"));
+            if (!list.length) return toast("未找到系统字体");
+            list.forEach((name) => {
+              const o = document.createElement("option");
+              o.value = JSON.stringify(name);
+              o.textContent = name;
+              fontSelect.insertBefore(o, fontSelect.lastElementChild);
+            });
+            setFont(JSON.stringify(list[0]));
+            toast(`已加载 ${list.length} 个字体`);
+          } catch { toast("未获得字体权限"); }
+        });
+
+        // 富文本原生 Canvas 截图
+        $("btnScreenshot").addEventListener("click", () => {
+          const level = Number($("shadowSlider").value) / 100;
+          const pad = level > 0 ? Math.max(28, Math.ceil(26 * level + 52 * level * 0.85)) : 28;
+          const cardW = Math.max(Math.min(editor.clientWidth || 600, 640), 320);
+          const innerW = cardW - 48;
+          const lineH = 34;
+          const title = titleInput.value.trim() ? titleInput.value.replace(/\s+$/, "") : "";
+          const titleFont = FONT_MAP[fonts.title] || fonts.title;
+          const bodyFont = FONT_MAP[fonts.body] || fonts.body;
+
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+
+          // 预排版计算所有富文本视觉行
+          const blocks = parseRichBlocks(editor);
+          const visualLines = [];
+          blocks.forEach((blk) => {
+            let line = [], w = blk.indent;
+            const maxW = innerW;
+            blk.runs.forEach((run) => {
+              ctx.font = `${run.italic ? "italic " : ""}${run.bold ? "700 " : ""}17px ${bodyFont}`;
+              for (const ch of run.text) {
+                if (ch === "\n") {
+                  visualLines.push({ segs: line, indent: blk.indent });
+                  line = []; w = blk.indent;
+                  continue;
+                }
+                const cw = ctx.measureText(ch).width;
+                if (w + cw > maxW && line.length) {
+                  visualLines.push({ segs: line, indent: blk.indent });
+                  line = []; w = blk.indent;
+                }
+                const last = line[line.length - 1];
+                if (last && last.bold === run.bold && last.italic === run.italic && last.bg === run.bg) {
+                  last.text += ch;
+                  last.w += cw;
+                } else {
+                  line.push({ text: ch, w: cw, bold: run.bold, italic: run.italic, bg: run.bg });
+                }
+                w += cw;
+              }
+            });
+            visualLines.push({ segs: line, indent: blk.indent });
+          });
+
+          const titleH = title ? 56 : 0;
+          const cardH = Math.max(140, 28 + titleH + Math.max(1, visualLines.length) * lineH + 36);
+          const totalW = cardW + pad * 2, totalH = cardH + pad * 2;
+          const scale = Math.min(2, Math.sqrt(16e6 / (totalW * totalH)));
+
+          canvas.width = Math.round(totalW * scale);
+          canvas.height = Math.round(totalH * scale);
+          ctx.scale(scale, scale);
+
+          if (bgImg) {
+            const ir = bgImg.width / bgImg.height, cr = totalW / totalH;
+            const [dw, dh] = ir > cr ? [totalH * ir, totalH] : [totalW, totalW / ir];
+            ctx.drawImage(bgImg, (totalW - dw) / 2, (totalH - dh) / 2, dw, dh);
+          } else if (activeBg !== "transparent") {
+            if (activeBg.includes(",")) {
+              const [c1, c2] = activeBg.split(",");
+              const g = ctx.createLinearGradient(0, 0, totalW, totalH);
+              g.addColorStop(0, c1); g.addColorStop(1, c2);
+              ctx.fillStyle = g;
+            } else ctx.fillStyle = activeBg;
+            ctx.fillRect(0, 0, totalW, totalH);
+          }
+
+          ctx.save();
+          if (level > 0) {
+            ctx.shadowColor = `rgba(0,0,0,${(0.7 * level).toFixed(2)})`;
+            ctx.shadowBlur = 52 * level;
+            ctx.shadowOffsetY = 26 * level;
+          }
+          ctx.fillStyle = "#fffdf8";
+          ctx.beginPath();
+          ctx.roundRect(pad, pad, cardW, cardH, roundCards ? 18 : 0);
+          ctx.fill();
+          ctx.restore();
+
+          let y = pad + 24;
+          if (title) {
+            ctx.fillStyle = "#1c1c26";
+            ctx.font = `600 21px ${titleFont}`;
+            ctx.fillText(title, pad + 24, y + 20);
+            y += 38;
+            ctx.fillStyle = "rgba(201,169,97,0.45)";
+            ctx.fillRect(pad + 24, y, innerW, 1);
+            y += 18;
+          }
+
+          visualLines.forEach((vl) => {
+            let x = pad + 24 + vl.indent;
+            vl.segs.forEach((seg) => {
+              if (seg.bg) {
+                ctx.fillStyle = seg.bg;
+                ctx.beginPath();
+                ctx.roundRect(x - 1, y + 3, seg.w + 2, 23, 5);
+                ctx.fill();
+              }
+              ctx.fillStyle = "#1c1c26";
+              ctx.font = `${seg.italic ? "italic " : ""}${seg.bold ? "700 " : ""}17px ${bodyFont}`;
+              ctx.fillText(seg.text, x, y + 20);
+              x += seg.w;
+            });
+            y += lineH;
+          });
+
+          const now = new Date(), p = (n) => String(n).padStart(2, "0");
+          ctx.fillStyle = "#7a7a86";
+          ctx.font = `11px ${FONT_MAP.mono}`;
+          ctx.textAlign = "right";
+          ctx.fillText(`${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}`, pad + cardW - 20, pad + cardH - 12);
+
+          canvas.toBlob((blob) => {
+            if (!blob) return toast("截图失败");
+            saveBlob(blob, "screenshot.png");
+            toast("已生成截图");
+          });
+        });
 
         $("btnCopy").addEventListener("click", async () => {
           try {
-            await navigator.clipboard.write([
-              new ClipboardItem({
-                "text/plain": new Blob([editor.innerText], { type: "text/plain" }),
-                "text/html": new Blob([editor.innerHTML], { type: "text/html" }),
-              }),
-            ]);
-            toast("已复制到剪贴板");
-          } catch (error) {
-            try {
-              await navigator.clipboard.writeText(editor.innerText);
-              toast("已复制（纯文本）");
-            } catch (error2) {
-              const range = document.createRange();
-              range.selectNodeContents(editor);
-              const selection = window.getSelection();
-              selection.removeAllRanges();
-              selection.addRange(range);
-              document.execCommand("copy");
-              selection.removeAllRanges();
-              toast("已复制");
-            }
-          }
+            await navigator.clipboard.write([new ClipboardItem({
+              "text/plain": new Blob([editor.innerText], { type: "text/plain" }),
+              "text/html": new Blob([editor.innerHTML], { type: "text/html" }),
+            })]);
+          } catch { await navigator.clipboard.writeText(editor.innerText); }
+          toast("已复制");
         });
 
         $("btnDownload").addEventListener("click", () => {
-          const title = getTitle();
-          const body = editor.innerText;
-          download(new Blob([title ? title + "\n\n" + body : body], { type: "text/plain" }), "text.txt");
+          const t = titleInput.value.trim() ? titleInput.value.replace(/\s+$/, "") : "";
+          saveBlob(new Blob([t ? `${t}\n\n${editor.innerText}` : editor.innerText], { type: "text/plain" }), "text.txt");
           toast("已下载");
         });
 
-        function div(className, text) {
-          const el = document.createElement("div");
-          el.className = className;
-          if (text !== undefined) el.textContent = text;
-          return el;
-        }
-
-        function formatNow() {
-          const now = new Date();
-          const pad = (n) => String(n).padStart(2, "0");
-          return (
-            now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) +
-            " " + pad(now.getHours()) + ":" + pad(now.getMinutes())
-          );
-        }
-
-        // 标题保留开头的空格（可用来手动居中），只去掉末尾空白
-        function getTitle() {
-          return titleInput.value.trim() ? titleInput.value.replace(/\s+$/, "") : "";
-        }
-
-        // 阴影强度 0–100 → 阴影参数，并算出刚好容纳阴影的外边距，避免被截断
-        function shadowFor(level) {
-          const t = level / 100;
-          if (t <= 0) return { css: "none", pad: 28 };
-          const y = 26 * t, blur = 52 * t, spread = -12 * t;
-          return {
-            css: "0 " + y.toFixed(1) + "px " + blur.toFixed(1) + "px " + spread.toFixed(1) + "px rgba(0, 0, 0, " + (0.7 * t).toFixed(2) + ")",
-            pad: Math.max(28, Math.ceil(y + spread + blur * 0.85)),
-          };
-        }
-
-        function buildShot() {
-          const { css, pad } = shadowFor(Number(shadowSlider.value));
-          const shot = div("shot");
-          shot.style.background = bgOf(activeBgSwatch);
-          shot.style.padding = pad + "px";
-
-          const card = div("shot-card");
-          card.style.width = Math.max(Math.min(editor.offsetWidth, 640), 320) + "px";
-          card.style.boxShadow = css;
-          card.style.borderRadius = roundCards ? "" : "0";
-
-          const title = getTitle();
-          if (title) {
-            const titleEl = div("shot-title", title);
-            titleEl.style.fontFamily = fonts.title;
-            card.append(titleEl, div("shot-rule"));
-          }
-
-          const body = div("shot-body");
-          body.style.fontFamily = fonts.body;
-          body.innerHTML = editor.innerHTML.trim() ? editor.innerHTML : "&nbsp;";
-
-          card.append(body, div("shot-date", formatNow()));
-          shot.append(card);
-          return shot;
-        }
-
-        // 页面样式整份带进 SVG，离屏截图与页面使用同一套排版
-        function collectCss() {
-          let css = "";
-          for (const sheet of document.styleSheets) {
-            try {
-              for (const rule of sheet.cssRules) css += rule.cssText + "\n";
-            } catch (error) {
-              /* 跨域样式表读不到，跳过 */
-            }
-          }
-          return css;
-        }
-
-        // 浏览器原生渲染：DOM → SVG foreignObject → canvas。
-        // 排版、折行、高亮、阴影、透明背景都由浏览器自己绘制，所见即所得
-        async function renderNative(shot, width, height, scale) {
-          const svg =
-            '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '">' +
-            "<style><![CDATA[" + collectCss() + "]]></style>" +
-            '<foreignObject x="0" y="0" width="100%" height="100%">' +
-            new XMLSerializer().serializeToString(shot) +
-            "</foreignObject></svg>";
-          const img = new Image();
-          await new Promise((resolve, reject) => {
-            img.onload = resolve;
-            img.onerror = () => reject(new Error("svg load failed"));
-            img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-          });
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(width * scale);
-          canvas.height = Math.round(height * scale);
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          return canvas;
-        }
-
-        const canvasToBlob = (canvas) =>
-          new Promise((resolve, reject) => {
-            try {
-              canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob failed"))));
-            } catch (error) {
-              reject(error); // 画布被污染（部分 Safari）时会在这里抛错
-            }
-          });
-
-        $("btnScreenshot").addEventListener("click", async () => {
-          const shot = buildShot();
-          const host = div("shot-host");
-          host.append(shot);
-          document.body.appendChild(host);
-          try {
-            const rect = shot.getBoundingClientRect();
-            const w = Math.ceil(rect.width);
-            const h = Math.ceil(rect.height);
-            shot.style.width = w + "px";
-            shot.style.height = h + "px";
-            // 控制总像素和单边长度，避免超出浏览器画布上限
-            const scale = Math.min(2, Math.sqrt(16e6 / (w * h)), 16000 / Math.max(w, h));
-
-            let blob;
-            try {
-              blob = await canvasToBlob(await renderNative(shot, w, h, scale));
-            } catch (nativeError) {
-              if (typeof html2canvas === "undefined") throw nativeError;
-              blob = await canvasToBlob(await html2canvas(shot, { backgroundColor: null, scale }));
-            }
-            download(blob, "screenshot.png");
-            toast("已生成截图");
-          } catch (error) {
-            toast("截图失败，请重试");
-          } finally {
-            host.remove();
-          }
-        });
-
-        /* ---------- 鸡汤：点击后才请求，全部填入内容区 ---------- */
-
-        const fetchQuote = () =>
-          fetch("https://v1.hitokoto.cn")
-            .then((res) => res.json())
-            .then((data) => ((data && data.hitokoto) || "").trim())
-            .catch(() => "");
-
-        // 该接口返回的是 document.write("文字") 脚本，这里临时接管 document.write 来取文字
-        const fetchPassage = () =>
-          new Promise((resolve) => {
-            const originalWrite = document.write;
-            const script = document.createElement("script");
-            let finished = false;
-            const finish = (text) => {
-              if (finished) return;
-              finished = true;
-              document.write = originalWrite;
-              clearTimeout(timer);
-              script.remove();
-              resolve(typeof text === "string" ? text.trim() : "");
-            };
-            const timer = setTimeout(finish, 8000);
-            document.write = finish;
-            script.onload = script.onerror = () => finish();
-            script.src = "http://guozhivip.com/lab/api/api.php?_=" + Date.now();
-            document.head.appendChild(script);
-          });
-
-        let soupBusy = false;
         $("btnSoup").addEventListener("click", async () => {
           if (soupBusy) return;
           soupBusy = true;
-          toast("正在获取鸡汤…");
-          const parts = (await Promise.all([fetchQuote(), fetchPassage()])).filter(Boolean);
-          soupBusy = false;
-          if (!parts.length) return toast("获取鸡汤失败，请稍后重试");
-          editor.innerText = parts.join("\n");
-          refresh();
-          toast("已填充鸡汤");
+          toast("获取中…");
+          try {
+            const [quote, passage] = await Promise.all([
+              fetch("https://v1.hitokoto.cn").then((r) => r.json()).then((d) => d?.hitokoto?.trim() || "").catch(() => ""),
+              new Promise((res) => {
+                const orig = document.write, s = document.createElement("script"), done = (v) => {
+                  if (s.dataset.done) return; s.dataset.done = "1"; document.write = orig; s.remove(); res(typeof v === "string" ? v.trim() : "");
+                };
+                const tm = setTimeout(done, 5000);
+                document.write = (v) => { clearTimeout(tm); done(v); };
+                s.onerror = () => { clearTimeout(tm); done(""); };
+                s.src = `http://guozhivip.com/lab/api/api.php?_=${Date.now()}`;
+                document.head.appendChild(s);
+              }),
+            ]);
+            const out = [quote, passage].filter(Boolean).join("\n");
+            if (!out) return toast("获取失败");
+            editor.innerText = out;
+            refresh();
+            toast("已填充");
+          } finally { soupBusy = false; }
         });
 
-        /* ---------- 页面宽度弹窗 ---------- */
-
-        const widthPop = $("widthPop");
-        const widthSlider = $("widthSlider");
-        function applyWidth() {
-          document.querySelector("main").style.maxWidth = widthSlider.value + "px";
-          $("widthValue").textContent = widthSlider.value + "px";
-        }
-        $("btnBg").addEventListener("click", () => widthPop.classList.add("show"));
-        widthSlider.addEventListener("input", applyWidth);
-
-        let roundCards = true;
-        [["cornerRound", true], ["cornerSquare", false]].forEach(([id, round]) => {
-          $(id).addEventListener("click", () => {
-            roundCards = round;
-            $("cornerRound").classList.toggle("active", round);
-            $("cornerSquare").classList.toggle("active", !round);
-          });
-        });
-        widthPop.addEventListener("click", (event) => {
-          if (event.target === widthPop) widthPop.classList.remove("show");
-        });
-        document.addEventListener("keydown", (event) => {
-          if (event.key === "Escape") widthPop.classList.remove("show");
+        $("bgMenu").addEventListener("click", (e) => {
+          if (e.target.closest("#btnAddImage")) return $("bgImageInput").click();
+          const sw = e.target.closest(".bg-swatch");
+          if (!sw) return;
+          document.querySelectorAll("#bgMenu .bg-swatch").forEach((el) => el.classList.remove("active"));
+          sw.classList.add("active");
+          bgImg = null;
+          activeBg = sw.dataset.bg;
+          $("bgFaceDot").style.background = sw.style.background;
+          $("bgFaceDot").classList.toggle("is-none", activeBg === "transparent");
         });
 
-        /* ---------- 初始化 ---------- */
-
-        editor.addEventListener("input", () => {
-          // 全删后浏览器会留一个 <br>，清掉才能重新显示占位文字
-          if (editor.innerHTML === "<br>") editor.innerHTML = "";
-          refresh();
+        $("bgImageInput").addEventListener("change", () => {
+          const file = $("bgImageInput").files?.[0];
+          $("bgImageInput").value = "";
+          if (!file?.type.startsWith("image/")) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              bgImg = img;
+              activeBg = "img";
+              $("bgFaceDot").style.background = `url(${reader.result}) center/cover`;
+              $("bgFaceDot").classList.remove("is-none");
+              toast("已设置背景图");
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
         });
-        editor.addEventListener("scroll", updateScrollHint);
-        if (window.ResizeObserver) new ResizeObserver(updateScrollHint).observe(editor);
-        scrollHint.addEventListener("mousedown", (event) => event.preventDefault());
-        scrollHint.addEventListener("click", () =>
-          editor.scrollBy({ top: Math.max(editor.clientHeight * 0.8, 60), behavior: "smooth" }),
-        );
 
-        applyWidth();
+        $("shadowSlider").addEventListener("input", (e) => { $("shadowValue").textContent = e.target.value; });
+        $("widthSlider").addEventListener("input", (e) => {
+          document.querySelector("main").style.maxWidth = `${e.target.value}px`;
+          $("widthValue").textContent = `${e.target.value}px`;
+        });
+        $("cornerRound").addEventListener("click", () => { roundCards = true; $("cornerRound").classList.add("active"); $("cornerSquare").classList.remove("active"); });
+        $("cornerSquare").addEventListener("click", () => { roundCards = false; $("cornerSquare").classList.add("active"); $("cornerRound").classList.remove("active"); });
+        $("widthPop").addEventListener("click", (e) => e.target === $("widthPop") && $("widthPop").classList.remove("show"));
+        document.addEventListener("click", (e) => !e.target.closest(".toolbar-dropdown") && closeMenus());
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("widthPop").classList.remove("show"); closeMenus(); } });
+
+        editor.addEventListener("input", () => { if (editor.innerHTML === "<br>") editor.innerHTML = ""; refresh(); });
+        editor.addEventListener("scroll", refresh);
+        $("scrollHint").addEventListener("click", () => editor.scrollBy({ top: editor.clientHeight * 0.8, behavior: "smooth" }));
         refresh();
       })();
     </script>

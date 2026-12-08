@@ -1,4 +1,4 @@
-/* 极限工具 · 时间戳  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
+/* 极限工具 · 时间戳  —  依赖外壳提供的公共函数：$ copy kv fmtDate */
 (window.TOOLS??={}).time=(()=>{
 /* ---------- Timestamp ---------- */
 function ts(r){

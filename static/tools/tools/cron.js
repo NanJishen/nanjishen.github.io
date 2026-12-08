@@ -1,4 +1,4 @@
-/* 极限工具 · Cron  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
+/* 极限工具 · Cron  —  依赖外壳提供的公共函数：$ kv pad fmtDate */
 (window.TOOLS??={}).cron=(()=>{
 /* ---------- Cron ---------- */
 const MN='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' '),WN='SUN MON TUE WED THU FRI SAT'.split(' '),WD=['日','一','二','三','四','五','六'];

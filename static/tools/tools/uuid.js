@@ -1,4 +1,4 @@
-/* 极限工具 · UUID  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
+/* 极限工具 · UUID  —  依赖外壳提供的公共函数：$ copy kv uid */
 (window.TOOLS??={}).uuid=(()=>{
 /* ---------- UUID ---------- */
 function uuid(r){

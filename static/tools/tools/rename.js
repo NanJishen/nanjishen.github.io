@@ -1,4 +1,4 @@
-/* 极限工具 · 批量重命名  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
+/* 极限工具 · 批量重命名  —  依赖外壳提供的公共函数：$ esc toast copy uid */
 (window.TOOLS??={}).rename=(()=>{
 /* ---------- 批量重命名 ---------- */
 function rename(r){

@@ -1,4 +1,4 @@
-/* 极限工具 · 计算器  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
+/* 极限工具 · 计算器  —  依赖外壳提供的公共函数与变量：toast copy kv pad css cur（当前工具 id） */
 (window.TOOLS??={}).calc=(()=>{
 css('calc',String.raw`
 /* 计算器 */
@@ -39,7 +39,7 @@ css('calc',String.raw`
 /* ---------- 计算器 ---------- */
 const calc=(()=>{
 const OPN={'+':'+','-':'−','*':'×','/':'÷','^':'^'},$$=s=>[...root.querySelectorAll(s)],q=s=>root.querySelector(s);
-let root,tab='c',sub={d:'diff',f:'dep'},sci=false,deg=true,hist=[],S={cur:'0',prev:0,op:'',fresh:false,wait:false,done:false,err:'',rep:null};
+const sub={d:'diff',f:'dep'};let root,tab='c',sci=false,deg=true,hist=[],S={cur:'0',prev:0,op:'',fresh:false,wait:false,done:false,err:'',rep:null};
 /* ----- 计算引擎 ----- */
 const R=x=>{if(!isFinite(x))throw Error('结果无效');return x===0?'0':String(parseFloat(x.toPrecision(15)))},snap=x=>Math.abs(x)<1e-14?0:x;
 const bin=(a,b,o)=>{if(o=='/'&&b==0)throw Error('不能除以 0');return{'+':a+b,'-':a-b,'*':a*b,'/':a/b,'^':a**b}[o]};
@@ -63,7 +63,7 @@ function key(t,v){S.err='';try{A[t](v)}catch(e){A.clr();S.err=e.message}draw()}
 function draw(){if(!root||!root.isConnected||tab!='c')return;const m=q('.cx-m'),t=S.err||S.cur;m.textContent=t;m.className='cx-m'+(S.err?' er':t.length>16?' t2':t.length>11?' t1':'');
  q('.cx-p').textContent=S.op?`${S.prev} ${OPN[S.op]}`:'';$$('.cx-k .op').forEach(b=>b.classList.toggle('sel',b.dataset.v==S.op&&S.wait));
  q('#cxH').innerHTML=hist.length?hist.map(([e,r],i)=>`<div class="cx-hi" data-i="${i}"><span>${e}</span><b>= ${r}</b></div>`).join(''):'<div class="status">暂无记录</div>'}
-addEventListener('keydown',e=>{if(cur!='calc'||tab!='c'||e.ctrlKey||e.metaKey||e.altKey||!$('#sdlg').hidden||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.closest?.('.cx-k')&&(e.key=='Enter'||e.key==' '))return;
+addEventListener('keydown',e=>{if(cur!='calc'||tab!='c'||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog:modal')||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.closest?.('.cx-k')&&(e.key=='Enter'||e.key==' '))return;
  const k=e.key,m={'.':['d','.'],Backspace:['bs'],Escape:['clr'],Enter:['eq'],'=':['eq'],'%':['pct']};for(const o in OPN)m[o]=['op',o];
  const a=/^\d$/.test(k)?['d',k]:m[k];if(a){e.preventDefault();key(...a)}});
 const K=(t,v,l,c='')=>`<button class="${c}" data-t="${t}" data-v="${v}">${l}</button>`,D=v=>K('d',v,v),O=[['/','÷'],['*','×'],['-','−'],['+','+']].map(([v,l])=>K('op',v,l,'op')),FN=(n,l)=>K('fn',n,l,'fn');
@@ -131,7 +131,7 @@ function zone(s){
  const R=q('#cxR'),lz=canon(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),byEn=n=>CITY.find(c=>c.en==n);
  let src=CITY.find(c=>canon(c.tz)==lz)||{cn:'本地时区',en:lz,tz:lz,co:''},pins=[],dirty=false,last='';
  try{const v=JSON.parse(localStorage.getItem('cx-tz'));if(!Array.isArray(v))throw 0;pins=v.map(byEn).filter(Boolean)}catch(e){pins=['Beijing','London','New York','Tokyo'].map(byEn).filter(Boolean)}
- const save=()=>{try{localStorage.setItem('cx-tz',JSON.stringify(pins.map(c=>c.en)))}catch(e){}},
+ const save=()=>{try{localStorage.setItem('cx-tz',JSON.stringify(pins.map(c=>c.en)))}catch{/* 忽略 */}},
  a=dt(q('#cxA'),new Date(),()=>render()),
  nowIn=()=>{const w=wall(src.tz,Date.now());a.set(w);last=w.join()},
  render=()=>{const p=a.parts();if(p.join()!=last)dirty=true;
@@ -180,7 +180,7 @@ u(b){const U={长度:['米','英尺',{毫米:.001,厘米:.01,米:1,千米:1e3,�
   面积:['平方米','亩',{平方厘米:1e-4,平方米:1,公顷:1e4,平方千米:1e6,亩:1e4/15,平方英尺:.09290304}],体积:['升','毫升',{毫升:.001,升:1,立方米:1e3,加仑:3.785411784,品脱:.473176473}],速度:['千米/时','米/秒',{'米/秒':1,'千米/时':1/3.6,'英里/时':.44704,节:1852/3600}],
   数据:['MB','GB',{bit:.125,B:1,KB:1024,MB:1024**2,GB:1024**3,TB:1024**4,PB:1024**5}],时间:['小时','分钟',{毫秒:.001,秒:1,分钟:60,小时:3600,天:86400,周:604800,'月(30天)':2592e3,'年(365天)':31536e3}],温度:['摄氏度 °C','华氏度 °F',{'摄氏度 °C':0,'华氏度 °F':0,'开尔文 K':0}]};
  const T2={'摄氏度 °C':[x=>x,x=>x],'华氏度 °F':[x=>(x-32)*5/9,x=>x*9/5+32],'开尔文 K':[x=>x-273.15,x=>x+273.15]};
- let ct=sub.u||'长度';
+ const ct=sub.u||'长度';
  b.innerHTML=`<div class="bar" id="cxCt">${Object.keys(U).map(k=>`<button class="btn${k==ct?' pri':''}" data-u="${k}">${k}</button>`).join('')}</div>
   <div class="cx-cv"><div><div class="lbl">从</div><input class="in cx-big" id="cxFv" inputmode="decimal" value="1" autocomplete="off"><select id="cxFu"></select></div><button class="ibtn" id="cxSw" title="交换单位" aria-label="交换单位">⇄</button><div><div class="lbl">到</div><input class="in cx-big" id="cxTv" inputmode="decimal" autocomplete="off"><select id="cxTu"></select></div></div>
   <div class="status" id="cxHt"></div><div class="h">全部单位（点击复制）</div><div class="cx-ua" id="cxUa"></div>`;

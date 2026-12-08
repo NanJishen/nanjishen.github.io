@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="南极神">
 <meta name="description" content="极限玩家, 命令备忘单">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050508">
 <link rel="icon" href="favicon.ico">
 <title>极限玩家命令备忘单</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap');
-
 :root {
+  color-scheme: dark;
+  interpolate-size: allow-keywords;
+  scrollbar-color: var(--panel-border) var(--bg);
+
   --bg: #050508;
   --panel: #0a0a12;
   --panel-border: #1a1a2e;
@@ -27,20 +31,19 @@
   --comment: #6a9955;
   --text: #c0c8d8;
   --text-dim: #606880;
-  --glow-cyan: 0 0 10px rgba(0,240,255,0.3), 0 0 40px rgba(0,240,255,0.1);
-  --glow-mag: 0 0 10px rgba(255,0,160,0.3), 0 0 40px rgba(255,0,160,0.1);
-  --glow-green: 0 0 10px rgba(0,255,136,0.3), 0 0 40px rgba(0,255,136,0.1);
+
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', monospace;
+  --font-cjk: system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-display: var(--font-mono);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
 ::selection {
-  background: rgba(0, 240, 255, 0.35);
-  color: #ffffff;
-  text-shadow: 0 0 8px var(--cyan), 0 0 20px var(--cyan);
-}
-
-::-moz-selection {
   background: rgba(0, 240, 255, 0.35);
   color: #ffffff;
   text-shadow: 0 0 8px var(--cyan), 0 0 20px var(--cyan);
@@ -49,43 +52,43 @@
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'JetBrains Mono', monospace;
-  min-height: 100vh;
-  overflow-x: hidden;
+  font-family: var(--font-mono);
+  min-height: 100dvh;
+  overflow-x: clip;
   position: relative;
-}
 
-body::before {
-  content: '';
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(0,0,0,0.15) 2px,
-    rgba(0,0,0,0.15) 4px
-  );
-  pointer-events: none;
-  z-index: 9999;
-}
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
 
-body::after {
-  content: '';
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-image:
-    linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px);
-  background-size: 50px 50px;
-  pointer-events: none;
-  z-index: 0;
+  &::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 0;
+  }
 }
 
 /* Sticky header */
 .sticky-header {
-  position: fixed;
-  top: 0; left: 0; right: 0;
+  position: sticky;
+  top: 0;
   z-index: 100;
   background: rgba(5,5,8,0.92);
   backdrop-filter: blur(12px);
@@ -105,36 +108,36 @@ body::after {
   flex: 1;
   position: relative;
   min-width: 0;
-}
 
-.search-box input {
-  width: 100%;
-  background: var(--panel);
-  border: none;
-  border-bottom: 2px solid var(--panel-border);
-  border-radius: 0;
-  color: var(--cyan);
-  padding: 14px 20px 14px 30px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.9rem;
-  outline: none;
-  transition: border-color 0.3s, box-shadow 0.3s;
-}
+  & input {
+    width: 100%;
+    background: var(--panel);
+    border: none;
+    border-bottom: 2px solid var(--panel-border);
+    border-radius: 0;
+    color: var(--cyan);
+    padding: 14px 20px 14px 30px;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
 
-.search-box input:focus {
-  border-bottom-color: var(--cyan);
-  box-shadow: 0 6px 12px -8px rgba(0,240,255,0.7);
-}
+    &:focus {
+      border-bottom-color: var(--cyan);
+      box-shadow: 0 6px 12px -8px rgba(0,240,255,0.7);
+    }
+  }
 
-.search-box::before {
-  content: '>';
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--cyan);
-  font-size: 1rem;
-  pointer-events: none;
+  &::before {
+    content: '>';
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--cyan);
+    font-size: 1rem;
+    pointer-events: none;
+  }
 }
 
 .no-results {
@@ -143,23 +146,24 @@ body::after {
   color: var(--text-dim);
   font-size: 0.9rem;
   letter-spacing: 1px;
-  display: none;
 }
 
-.no-results.show { display: block; }
-
 /* Logo */
-.logo {
-  width: 32px;
-  height: 32px;
+.logo-link {
   flex-shrink: 0;
   display: block;
   margin-right: -10px;
+  line-height: 0;
 }
 
-/* Category picker */
+.logo {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+/* Category picker (popover + anchor positioning) */
 .cat-picker {
-  position: relative;
   flex-shrink: 0;
   align-self: stretch;
 }
@@ -179,54 +183,77 @@ body::after {
   padding: 0;
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s;
+
+  & svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover,
+  &.filtered,
+  &:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  &.filtered::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+  }
 }
 
-.picker-btn svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.picker-btn:hover,
-.picker-btn.open,
-.picker-btn.filtered,
-.picker-btn:focus-visible {
+/* kept separate: an unsupported :popover-open would otherwise drop the hover rule above */
+.picker-btn:has(+ .picker-menu:popover-open) {
   color: var(--accent);
   border-color: var(--accent);
-  outline: none;
-}
-
-.picker-btn.filtered::after {
-  content: '';
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 6px var(--accent);
 }
 
 .picker-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
+  margin: 0;
+  padding: 0;
   min-width: 200px;
-  max-height: 70vh;
+  max-height: 70dvh;
   overflow-y: auto;
   background: var(--panel);
+  color: inherit;
   border: 1px solid var(--panel-border);
   box-shadow: 0 12px 32px rgba(0,0,0,0.6);
-  display: none;
-  z-index: 200;
+  opacity: 0;
+  translate: 0 -4px;
+  transition: opacity 0.15s, translate 0.15s, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
 }
 
-.picker-menu.show { display: block; }
+.picker-menu:popover-open {
+  opacity: 1;
+  translate: 0 0;
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+/* Tether to the button; flip at viewport edges. Without support the popover simply stays centered. */
+@supports (position-area: block-end) {
+  .picker-menu {
+    inset: auto;
+    margin: 8px 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
 
 .picker-item {
   --c: var(--text);
@@ -238,23 +265,24 @@ body::after {
   background: transparent;
   border: none;
   color: var(--text);
-  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", 'JetBrains Mono', sans-serif;
+  font-family: var(--font-cjk);
   font-size: 0.88rem;
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s;
-}
+  transition: background-color 0.15s;
 
-.picker-item:hover,
-.picker-item:focus-visible {
-  background: rgba(255,255,255,0.05);
-  outline: none;
-}
+  &:hover,
+  &:focus-visible {
+    background: rgba(255,255,255,0.05);
+  }
 
-.picker-item.active {
-  color: var(--c);
-  background: rgba(255,255,255,0.04);
+  &:focus-visible { outline-offset: -2px; }
+
+  &[aria-current] {
+    color: var(--c);
+    background: rgba(255,255,255,0.04);
+  }
 }
 
 .picker-dot {
@@ -267,8 +295,8 @@ body::after {
 }
 
 .picker-num {
-  margin-left: auto;
-  padding-left: 16px;
+  margin-inline-start: auto;
+  padding-inline-start: 16px;
   font-size: 0.7rem;
   color: var(--text-dim);
 }
@@ -277,38 +305,44 @@ body::after {
 .container {
   max-width: 1500px;
   margin: 0 auto;
-  padding: 100px 24px 24px;
+  padding: 24px;
   position: relative;
   z-index: 1;
 }
 
-/* Category sections */
+/* Category sections (<details name> = native exclusive accordion) */
 .category {
+  --accent: var(--cyan);
   margin-bottom: 36px;
   border: 1px solid var(--panel-border);
   background: var(--panel);
   position: relative;
   overflow: hidden;
-  padding-left: 4px;
+  padding-inline-start: 4px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--accent);
+    box-shadow:
+      0 0 10px color-mix(in srgb, var(--accent) 30%, transparent),
+      0 0 40px color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+
+  &:is(.yellow, .red)::before { box-shadow: none; }
 }
 
-.category::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0;
-  width: 4px; height: 100%;
+.category::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size 0.3s ease, content-visibility 0.3s allow-discrete;
 }
 
-.category.cyan::before { background: var(--cyan); box-shadow: var(--glow-cyan); }
-.category.magenta::before { background: var(--magenta); box-shadow: var(--glow-mag); }
-.category.green::before { background: var(--green); box-shadow: var(--glow-green); }
-.category.yellow::before { background: var(--yellow); }
-.category.red::before { background: var(--red); }
-.category.purple::before { background: var(--purple); box-shadow: 0 0 10px rgba(168,85,247,0.3), 0 0 40px rgba(168,85,247,0.1); }
-.category.orange::before { background: var(--orange); box-shadow: 0 0 10px rgba(249,115,22,0.3), 0 0 40px rgba(249,115,22,0.1); }
-.category.blue::before { background: var(--blue); box-shadow: 0 0 10px rgba(59,130,246,0.3), 0 0 40px rgba(59,130,246,0.1); }
-.category.pink::before { background: var(--pink); box-shadow: 0 0 10px rgba(236,72,153,0.3), 0 0 40px rgba(236,72,153,0.1); }
-.category.teal::before { background: var(--teal); box-shadow: 0 0 10px rgba(20,184,166,0.3), 0 0 40px rgba(20,184,166,0.1); }
+.category[open]::details-content {
+  block-size: auto;
+}
 
 .cat-header {
   display: flex;
@@ -316,34 +350,27 @@ body::after {
   gap: 12px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--panel-border);
+  list-style: none;
   cursor: pointer;
   user-select: none;
-  transition: background 0.2s;
+  transition: background-color 0.2s;
+
+  &::-webkit-details-marker { display: none; }
+  &:hover { background: rgba(255,255,255,0.02); }
+  &:focus-visible { outline-offset: -2px; }
 }
 
-.cat-header:hover { background: rgba(255,255,255,0.02); }
-
 .cat-title {
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
+  color: var(--accent);
 }
 
-.cyan .cat-title { color: var(--cyan); }
-.magenta .cat-title { color: var(--magenta); }
-.green .cat-title { color: var(--green); }
-.yellow .cat-title { color: var(--yellow); }
-.red .cat-title { color: var(--red); }
-.purple .cat-title { color: var(--purple); }
-.orange .cat-title { color: var(--orange); }
-.blue .cat-title { color: var(--blue); }
-.pink .cat-title { color: var(--pink); }
-.teal .cat-title { color: var(--teal); }
-
 .cat-count {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 0.75rem;
   color: var(--text-dim);
   border: 1px solid var(--panel-border);
@@ -352,160 +379,155 @@ body::after {
 }
 
 .toggle-icon {
-  margin-left: 12px;
+  margin-inline-start: 12px;
   color: var(--text-dim);
-  transition: transform 0.3s;
   font-size: 0.8rem;
+  transition: rotate 0.3s;
 }
 
-.category.collapsed .toggle-icon { transform: rotate(-90deg); }
+.category:not([open]) .toggle-icon { rotate: -90deg; }
 
 .cmd-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
   gap: 1px;
   background: var(--panel-border);
-}
-
-.category.collapsed .cmd-grid {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
 }
 
 .cmd-card {
   background: var(--panel);
   padding: 16px 20px;
   position: relative;
-  transition: all 0.2s;
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
+  transition: background-color 0.2s;
 
-.cmd-card:hover {
-  background: rgba(0,240,255,0.03);
+  &:hover { background: rgba(0,240,255,0.03); }
+
+  &:hover .copy-btn,
+  &:focus-within .copy-btn {
+    color: var(--cyan);
+    border-color: var(--cyan);
+  }
+
+  &:hover .cmd-code {
+    background: rgba(255,255,255,0.04);
+    text-shadow: 0 0 8px currentColor;
+  }
+
+  &.placeholder .cmd-code {
+    color: var(--text-dim);
+    font-style: italic;
+  }
 }
 
 .copy-btn {
   position: absolute;
-  top: 12px; right: 16px;
+  top: 12px;
+  right: 16px;
+  font-family: var(--font-mono);
   font-size: 0.6rem;
   letter-spacing: 2px;
   color: var(--text-dim);
+  background: transparent;
   border: 1px solid var(--panel-border);
   padding: 2px 8px;
   cursor: pointer;
-  transition: all 0.2s;
   user-select: none;
-  background: transparent;
-  font-family: 'JetBrains Mono', monospace;
-}
-
-.cmd-card:hover .copy-btn {
-  color: var(--cyan);
-  border-color: var(--cyan);
-}
-
-.copy-btn.copied {
-  color: var(--green) !important;
-  border-color: var(--green) !important;
-}
-
-.cmd-name {
-  font-size: 0.75rem;
-  color: var(--text-dim);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  width: fit-content;
-  cursor: pointer;
-  border-bottom: 1px dashed transparent;
   transition: color 0.2s, border-color 0.2s;
 }
 
-.cmd-name:hover,
-.cmd-name:focus-visible {
-  color: var(--cyan);
-  border-bottom-color: currentColor;
-  outline: none;
+.cmd-card .copy-btn.copied {
+  color: var(--green);
+  border-color: var(--green);
 }
 
-.magenta .cmd-name:hover, .magenta .cmd-name:focus-visible { color: var(--magenta); }
-.green .cmd-name:hover, .green .cmd-name:focus-visible { color: var(--green); }
-.yellow .cmd-name:hover, .yellow .cmd-name:focus-visible { color: var(--yellow); }
-.red .cmd-name:hover, .red .cmd-name:focus-visible { color: var(--red); }
-.purple .cmd-name:hover, .purple .cmd-name:focus-visible { color: var(--purple); }
-.orange .cmd-name:hover, .orange .cmd-name:focus-visible { color: var(--orange); }
-.blue .cmd-name:hover, .blue .cmd-name:focus-visible { color: var(--blue); }
-.pink .cmd-name:hover, .pink .cmd-name:focus-visible { color: var(--pink); }
-.teal .cmd-name:hover, .teal .cmd-name:focus-visible { color: var(--teal); }
+.cmd-name {
+  font: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-align: start;
+  color: var(--text-dim);
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  padding: 0;
+  width: fit-content;
+  max-inline-size: calc(100% - 5rem);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+    border-bottom-color: currentColor;
+  }
+}
 
 .cmd-code {
-  font-family: 'JetBrains Mono', monospace;
+  display: block;
+  font-family: var(--font-mono);
   font-size: 0.9rem;
-  color: var(--cyan);
+  color: var(--accent);
   background: rgba(0,0,0,0.3);
   padding: 10px 14px;
   border-radius: 4px;
-  word-break: break-all;
+  overflow-wrap: anywhere;
   line-height: 1.5;
-  transition: all 0.2s;
+  transition: background-color 0.2s, text-shadow 0.2s;
 }
 
-.magenta .cmd-code { color: var(--magenta); }
-.green .cmd-code { color: var(--green); }
-.yellow .cmd-code { color: var(--yellow); }
-.red .cmd-code { color: var(--red); }
-.purple .cmd-code { color: var(--purple); }
-.orange .cmd-code { color: var(--orange); }
-.blue .cmd-code { color: var(--blue); }
-.pink .cmd-code { color: var(--pink); }
-.teal .cmd-code { color: var(--teal); }
-
-.cmd-card:hover .cmd-code {
-  background: rgba(255,255,255,0.04);
-  text-shadow: 0 0 8px currentColor;
-}
-
-.cmd-card.placeholder .cmd-code {
-  color: var(--text-dim);
-  font-style: italic;
-}
-
-/* Terminal-style detail modal */
-.terminal-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(5,5,8,0.75);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 20000;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease;
-  padding: 24px;
-}
-
-.terminal-modal-overlay.show {
-  opacity: 1;
-  pointer-events: auto;
-}
-
+/* Terminal-style detail modal (native <dialog>) */
 .terminal-modal {
   --accent: var(--cyan);
-  width: 100%;
-  max-width: 760px;
+  width: min(760px, calc(100% - 48px));
+  max-width: none;
+  margin: auto; /* the global reset zeroes the UA margin that centers a modal dialog */
+  padding: 0;
   background: var(--panel);
+  color: var(--text);
   border: 1px solid var(--accent);
-  transform: scale(0.94) translateY(10px);
-  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  font-family: 'JetBrains Mono', monospace;
-}
+  font-family: var(--font-mono);
+  overscroll-behavior: contain;
 
-.terminal-modal-overlay.show .terminal-modal {
-  transform: scale(1) translateY(0);
+  opacity: 0;
+  scale: 0.94;
+  translate: 0 10px;
+  transition:
+    opacity 0.25s ease,
+    scale 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    translate 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    display 0.25s allow-discrete,
+    overlay 0.25s allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.94;
+      translate: 0 10px;
+    }
+  }
+
+  &::backdrop {
+    background: rgba(5,5,8,0.75);
+    backdrop-filter: blur(6px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition: opacity 0.25s ease, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+  }
+
+  &[open]::backdrop {
+    opacity: 1;
+
+    @starting-style { opacity: 0; }
+  }
 }
 
 .terminal-modal-header {
@@ -522,89 +544,93 @@ body::after {
   font-size: 0.75rem;
   color: var(--text-dim);
   letter-spacing: 1px;
-  text-align: left;
+  text-align: start;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .terminal-modal-close {
-  cursor: pointer;
-  color: var(--text-dim);
-  font-size: 0.85rem;
+  flex-shrink: 0;
   width: 24px;
   padding: 2px 0;
-  transition: color 0.2s;
-  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-dim);
   background: transparent;
   border: none;
-  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover,
+  &:focus-visible { color: var(--red); }
 }
 
-.terminal-modal-close:hover,
-.terminal-modal-close:focus-visible {
-  color: var(--red);
-  outline: none;
-}
-
-.terminal-modal-body {
-  padding: 20px 22px 26px;
-}
+.terminal-modal-body { padding: 20px 22px 26px; }
 
 .terminal-modal-desc {
   font-size: 0.95rem;
   line-height: 1.9;
   color: var(--text);
-}
 
-.terminal-modal-desc.empty {
-  font-family: 'JetBrains Mono', monospace;
-  color: var(--text-dim);
-  font-style: italic;
+  &.empty {
+    color: var(--text-dim);
+    font-style: italic;
+  }
 }
 
 .desc-line {
-  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-cjk);
   white-space: pre-wrap;
-  word-break: break-word;
+  overflow-wrap: anywhere;
   letter-spacing: 0.3px;
 }
 
-.desc-comment {
-  color: var(--comment);
-}
+.desc-comment { color: var(--comment); }
 
 .desc-command {
-  font-family: 'JetBrains Mono', monospace;
-  color: var(--text);
+  font-family: var(--font-mono);
+  color: var(--accent);
   letter-spacing: 0;
 }
 
-.terminal-modal .desc-command {
-  color: var(--accent);
-}
-
+/* Toast (popover="manual" → top layer, no z-index) */
 .toast {
   position: fixed;
-  bottom: 32px;
-  left: 50%;
-  transform: translateX(-50%) translateY(100px);
-  background: var(--panel);
-  border: 1px solid var(--green);
-  color: var(--green);
+  inset: auto 0 32px;
+  margin: 0 auto;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  overflow: visible;
   padding: 14px 32px;
+  text-align: center;
   font-size: 0.85rem;
   letter-spacing: 2px;
   text-transform: uppercase;
-  z-index: 10000;
+  background: var(--panel);
+  color: var(--green);
+  border: 1px solid var(--green);
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--green) 30%, transparent),
+    0 0 40px color-mix(in srgb, var(--green) 10%, transparent);
+
   opacity: 0;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  box-shadow: var(--glow-green);
+  translate: 0 100px;
+  transition:
+    translate 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    opacity 0.4s,
+    display 0.4s allow-discrete,
+    overlay 0.4s allow-discrete;
 }
 
-.toast.show {
-  transform: translateX(-50%) translateY(0);
+.toast:popover-open {
   opacity: 1;
+  translate: 0 0;
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 100px;
+  }
 }
 
 .footer {
@@ -615,353 +641,299 @@ body::after {
   letter-spacing: 2px;
   border-top: 1px solid var(--panel-border);
   margin-top: 48px;
-}
 
-.footer a {
-  color: var(--cyan);
-  text-decoration: none;
-  transition: color 0.2s;
-}
+  & a {
+    color: var(--cyan);
+    text-decoration: none;
+    transition: color 0.2s;
 
-.footer a:hover {
-  color: var(--magenta);
-  text-shadow: 0 0 8px var(--magenta);
+    &:hover {
+      color: var(--magenta);
+      text-shadow: 0 0 8px var(--magenta);
+    }
+  }
 }
 
 /* Mobile */
-@media (max-width: 768px) {
-  .header-inner {
-    padding: 12px 16px;
-    gap: 12px;
-  }
-  .logo { width: 28px; height: 28px; margin-right: -6px; }
+@media (width <= 768px) {
+  .header-inner { padding: 12px 16px; gap: 12px; }
+  .logo-link { margin-right: -6px; }
+  .logo { width: 28px; height: 28px; }
   .picker-btn { width: 42px; min-height: 42px; }
   .picker-menu { min-width: 170px; }
-  .search-box input {
-    padding: 12px 14px 12px 26px;
-    font-size: 0.85rem;
-  }
+  .search-box input { padding: 12px 14px 12px 26px; font-size: 0.85rem; }
   .search-box::before { left: 8px; font-size: 0.85rem; }
-  .container { padding: 90px 16px 16px; }
-  .cmd-grid { grid-template-columns: 1fr; }
+  .container { padding: 16px; }
   .cat-title { font-size: 0.85rem; }
 }
 
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
 </style>
 </head>
 <body>
 
-<div class="sticky-header">
+<header class="sticky-header">
   <div class="header-inner">
-    <img class="logo" src="https://ttti.cc/favicon-32x32.png" alt="极限玩家" width="32" height="32">
+    <a class="logo-link" href="" title="重新打开本页"><img class="logo" src="https://ttti.cc/favicon-32x32.png" alt="极限玩家" width="32" height="32" decoding="async"></a>
     <div class="search-box">
-      <input type="text" id="search" placeholder="" autocomplete="off">
+      <input type="search" id="search" aria-label="搜索命令" placeholder="" autocomplete="off" spellcheck="false" enterkeyhint="search">
     </div>
-    <div class="cat-picker" id="catPicker">
-      <button type="button" class="picker-btn" id="pickerBtn" aria-haspopup="listbox" aria-expanded="false" title="分类：全部分类" aria-label="选择分类">
+    <div class="cat-picker">
+      <button type="button" class="picker-btn" id="pickerBtn" popovertarget="pickerMenu" title="分类：全部分类" aria-label="选择分类，当前：全部分类">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z"/></svg>
       </button>
-      <div class="picker-menu" id="pickerMenu" role="listbox"></div>
+      <div class="picker-menu" id="pickerMenu" popover></div>
     </div>
   </div>
-</div>
+</header>
 
-<div class="container">
-  <div id="main">
-    <!-- Categories rendered by JS -->
+<main class="container">
+  <div id="main"><!-- Categories rendered by JS --></div>
+  <div class="no-results" id="noResults" role="status" hidden>未找到匹配的命令 // NO MATCHES FOUND</div>
+</main>
+
+<footer class="footer">
+  由 <a href="https://ttti.cc" target="_blank" rel="noopener">极限玩家</a> 驱动
+</footer>
+
+<dialog class="terminal-modal" id="terminalModal" closedby="any" aria-label="详情">
+  <form method="dialog" class="terminal-modal-header">
+    <div class="terminal-modal-title">极限玩家:~#</div>
+    <button class="terminal-modal-close" aria-label="关闭" autofocus>✕</button>
+  </form>
+  <div class="terminal-modal-body">
+    <div class="terminal-modal-desc" id="terminalModalDesc"></div>
   </div>
-  <div class="no-results" id="noResults">未找到匹配的命令 // NO MATCHES FOUND</div>
-</div>
+</dialog>
 
-<div class="footer">
-  由 <a href="https://ttti.cc" target="_blank">极限玩家</a> 驱动
-</div>
+<div class="toast" id="toast" popover="manual" role="status">COMMAND COPIED TO CLIPBOARD</div>
 
-<div class="terminal-modal-overlay" id="terminalModalOverlay">
-  <div class="terminal-modal" id="terminalModal">
-    <div class="terminal-modal-header">
-      <div class="terminal-modal-title">极限玩家:~#</div>
-      <button class="terminal-modal-close" id="terminalModalClose" aria-label="关闭">✕</button>
-    </div>
-    <div class="terminal-modal-body">
-      <div class="terminal-modal-desc" id="terminalModalDesc"></div>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast">COMMAND COPIED TO CLIPBOARD</div>
-
-<script src="sheet.js"></script>
-<script>
-function render() {
-  const main = document.getElementById('main');
-  main.innerHTML = '';
-
-  CMDSHEET.categories.forEach((cat, ci) => {
-    const catEl = document.createElement('div');
-    catEl.className = 'category ' + cat.color + ' collapsed';
-    catEl.dataset.cat = cat.id;
-
-    const header = document.createElement('div');
-    header.className = 'cat-header';
-    header.setAttribute('role', 'button');
-    header.setAttribute('tabindex', '0');
-    header.setAttribute('aria-expanded', 'false');
-    header.onclick = function() { toggleCat(this); };
-    header.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggleCat(this);
-      }
-    });
-    header.innerHTML = `
-      <div class="cat-title" title="${escapeHtml(cat.titleZh || cat.title)}">${escapeHtml(cat.title)}</div>
-      <div class="cat-count">${cat.commands.length}</div>
-      <div class="toggle-icon">▼</div>
-    `;
-
-    const grid = document.createElement('div');
-    grid.className = 'cmd-grid';
-
-    cat.commands.forEach((cmd, i) => {
-      const card = document.createElement('div');
-      card.className = 'cmd-card' + (cmd.placeholder ? ' placeholder' : '');
-      card.dataset.cmd = cat.id + '_' + i;
-      card.dataset.more = cmd.more || '';
-      card.innerHTML = `
-        <div class="cmd-name" tabindex="0" role="button">${escapeHtml(cmd.desc)}</div>
-        <div class="cmd-code">${escapeHtml(cmd.code)}</div>
-        <span class="copy-btn">COPY</span>
-      `;
-      const btn = card.querySelector('.copy-btn');
-      btn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        onCopyClick(this, card);
-      });
-      const nameEl = card.querySelector('.cmd-name');
-      nameEl.addEventListener('click', function(e) {
-        e.stopPropagation();
-        openTerminalModal(cmd.desc, cmd.more, cat.color);
-      });
-      nameEl.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openTerminalModal(cmd.desc, cmd.more, cat.color);
-        }
-      });
-      grid.appendChild(card);
-    });
-
-    catEl.appendChild(header);
-    catEl.appendChild(grid);
-    main.appendChild(catEl);
-  });
-}
-
-function escapeHtml(str) {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function toggleCat(header) {
-  const cat = header.closest('.category');
-  const wasCollapsed = cat.classList.contains('collapsed');
-
-  document.querySelectorAll('.category').forEach(function(c) {
-    c.classList.add('collapsed');
-    c.querySelector('.cat-header').setAttribute('aria-expanded', 'false');
-  });
-
-  if (wasCollapsed) {
-    cat.classList.remove('collapsed');
-    header.setAttribute('aria-expanded', 'true');
-  }
-}
-
-// Terminal-style detail modal
-const terminalModalOverlay = document.getElementById('terminalModalOverlay');
-const terminalModal = document.getElementById('terminalModal');
-const terminalModalDesc = document.getElementById('terminalModalDesc');
-let lastFocusedEl = null;
-
-function renderDescLines(desc) {
-  return desc.split('\n').map(function(line) {
-    const isComment = line.trimStart().startsWith('#');
-    const cls = isComment ? 'desc-line desc-comment' : 'desc-line desc-command';
-    return '<div class="' + cls + '">' + escapeHtml(line) + '</div>';
-  }).join('');
-}
-
-function openTerminalModal(name, desc, colorName) {
-  const rootStyles = getComputedStyle(document.documentElement);
-  const accent = rootStyles.getPropertyValue('--' + colorName).trim() || rootStyles.getPropertyValue('--cyan').trim();
-  terminalModal.style.setProperty('--accent', accent);
-
-  const hasDesc = !!(desc && desc.trim().length > 0);
-  if (hasDesc) {
-    terminalModalDesc.innerHTML = renderDescLines(desc);
-  } else {
-    terminalModalDesc.textContent = '暂无详情';
-  }
-  terminalModalDesc.classList.toggle('empty', !hasDesc);
-
-  lastFocusedEl = document.activeElement;
-  terminalModalOverlay.classList.add('show');
-  document.getElementById('terminalModalClose').focus();
-}
-
-function closeTerminalModal() {
-  terminalModalOverlay.classList.remove('show');
-  if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
-    lastFocusedEl.focus();
-  }
-}
-
-terminalModalOverlay.addEventListener('click', function(e) {
-  if (e.target === terminalModalOverlay) closeTerminalModal();
-});
-document.getElementById('terminalModalClose').addEventListener('click', closeTerminalModal);
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape' && terminalModalOverlay.classList.contains('show')) {
-    closeTerminalModal();
-  }
-});
-
-async function onCopyClick(btn, card) {
-  const code = card.querySelector('.cmd-code').textContent.trim();
-  try {
-    await navigator.clipboard.writeText(code);
-    showToast();
-    btn.textContent = 'COPIED!';
-    btn.classList.add('copied');
-    setTimeout(() => {
-      btn.textContent = 'COPY';
-      btn.classList.remove('copied');
-    }, 1500);
-  } catch(e) {
-    const ta = document.createElement('textarea');
-    ta.value = code;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    showToast();
-    btn.textContent = 'COPIED!';
-    btn.classList.add('copied');
-    setTimeout(() => {
-      btn.textContent = 'COPY';
-      btn.classList.remove('copied');
-    }, 1500);
-  }
-}
-
-function showToast() {
-  const t = document.getElementById('toast');
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
-}
-
-// Slash key focus
-document.addEventListener('keydown', function(e) {
-  const search = document.getElementById('search');
-  if (e.key === '/' && document.activeElement !== search) {
-    e.preventDefault();
-    search.focus();
-  }
-});
-
-// Category picker
-let currentCat = 'all';
+<script src="sheet.js" defer></script>
+<script type="module">
+const main = document.getElementById('main');
+const noResults = document.getElementById('noResults');
+const searchInput = document.getElementById('search');
+const dialog = document.getElementById('terminalModal');
+const descEl = document.getElementById('terminalModalDesc');
+const toast = document.getElementById('toast');
 const pickerBtn = document.getElementById('pickerBtn');
 const pickerMenu = document.getElementById('pickerMenu');
 
-function buildPicker() {
-  const items = [{ id: 'all', name: '全部分类', color: 'text', count: CMDSHEET.categories.reduce((n, c) => n + c.commands.length, 0) }]
-    .concat(CMDSHEET.categories.map(c => ({ id: c.id, name: c.titleZh || c.title, color: c.color, count: c.commands.length })));
-  pickerMenu.innerHTML = items.map(it =>
-    '<button type="button" class="picker-item' + (it.id === currentCat ? ' active' : '') + '" role="option" data-id="' + escapeHtml(it.id) + '" style="--c: var(--' + it.color + ')">' +
-      '<span class="picker-dot"></span><span>' + escapeHtml(it.name) + '</span><span class="picker-num">' + it.count + '</span>' +
-    '</button>'
-  ).join('');
-  pickerMenu.querySelectorAll('.picker-item').forEach(function(btn) {
-    btn.addEventListener('click', function() { selectCat(this.dataset.id); });
-  });
+let currentCat = 'all';
+const index = [];            // per category: { catEl, cat, countEl, cards: [{ el, text }] }
+const cardData = new WeakMap(); // card element -> { cmd, cat }
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
 
-function setPickerOpen(open) {
-  pickerMenu.classList.toggle('show', open);
-  pickerBtn.classList.toggle('open', open);
-  pickerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+/* ---------- Render ---------- */
+function render() {
+  const frag = document.createDocumentFragment();
+
+  for (const cat of CMDSHEET.categories) {
+    const catEl = el('details', 'category');
+    catEl.setAttribute('name', 'cmd-cat'); // native one-open-at-a-time
+    catEl.style.setProperty('--accent', `var(--${cat.color})`);
+
+    const header = el('summary', 'cat-header');
+    const title = el('div', 'cat-title', cat.title);
+    title.title = cat.titleZh || cat.title;
+    const countEl = el('div', 'cat-count', cat.commands.length);
+    const icon = el('div', 'toggle-icon', '▼');
+    icon.setAttribute('aria-hidden', 'true');
+    header.append(title, countEl, icon);
+
+    const grid = el('div', 'cmd-grid');
+    const entry = { catEl, cat, countEl, cards: [] };
+
+    for (const cmd of cat.commands) {
+      const card = el('div', 'cmd-card' + (cmd.placeholder ? ' placeholder' : ''));
+      const nameBtn = el('button', 'cmd-name', cmd.desc);
+      nameBtn.type = 'button';
+      const code = el('code', 'cmd-code', cmd.code);
+      code.translate = false;
+      const copyBtn = el('button', 'copy-btn', 'COPY');
+      copyBtn.type = 'button';
+
+      card.append(nameBtn, code, copyBtn);
+      grid.append(card);
+      cardData.set(card, { cmd, cat });
+      entry.cards.push({ el: card, text: `${cmd.desc} ${cmd.code} ${cmd.more || ''}`.toLowerCase() });
+    }
+
+    catEl.append(header, grid);
+    frag.append(catEl);
+    index.push(entry);
+  }
+
+  main.replaceChildren(frag);
 }
+
+// One delegated listener instead of per-card closures
+main.addEventListener('click', (e) => {
+  const card = e.target.closest('.cmd-card');
+  if (!card) return;
+  const { cmd, cat } = cardData.get(card);
+  const copyBtn = e.target.closest('.copy-btn');
+  if (copyBtn) copyCommand(copyBtn, cmd.code);
+  else if (e.target.closest('.cmd-name')) openTerminalModal(cmd.desc, cmd.more, cat.color);
+});
+
+/* ---------- Detail dialog ---------- */
+function openTerminalModal(name, more, colorName) {
+  dialog.style.setProperty('--accent', `var(--${colorName})`);
+  dialog.setAttribute('aria-label', name);
+
+  const hasMore = !!more?.trim();
+  if (hasMore) {
+    descEl.replaceChildren(...more.split('\n').map((line) =>
+      el('div', 'desc-line ' + (line.trimStart().startsWith('#') ? 'desc-comment' : 'desc-command'), line)
+    ));
+  } else {
+    descEl.textContent = '暂无详情';
+  }
+  descEl.classList.toggle('empty', !hasMore);
+  dialog.showModal();
+}
+
+// Click-outside fallback for browsers without <dialog closedby>
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  const outside = (e) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let pressedOutside = false;
+  dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+  dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dialog.close(); });
+}
+
+/* ---------- Copy + toast ---------- */
+function legacyCopy(text) {
+  // Only reached where the async Clipboard API is unavailable (e.g. plain http:// on a LAN)
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.append(ta);
+  ta.select();
+  const ok = document.execCommand('copy');
+  ta.remove();
+  if (!ok) throw new Error('copy failed');
+}
+
+const copyTimers = new WeakMap();
+let toastTimer;
+
+async function copyCommand(btn, text) {
+  try {
+    try { await navigator.clipboard.writeText(text); }
+    catch { legacyCopy(text); }
+  } catch { return; }
+
+  showToast();
+  btn.textContent = 'COPIED!';
+  btn.classList.add('copied');
+  clearTimeout(copyTimers.get(btn));
+  copyTimers.set(btn, setTimeout(() => {
+    btn.textContent = 'COPY';
+    btn.classList.remove('copied');
+  }, 1500));
+}
+
+function showToast() {
+  if (!toast.matches(':popover-open')) toast.showPopover();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.hidePopover(), 2000);
+}
+
+/* ---------- Category picker (popover) ---------- */
+function buildPicker() {
+  const total = CMDSHEET.categories.reduce((n, c) => n + c.commands.length, 0);
+  const items = [{ id: 'all', name: '全部分类', color: 'text', count: total }]
+    .concat(CMDSHEET.categories.map((c) => ({ id: c.id, name: c.titleZh || c.title, color: c.color, count: c.commands.length })));
+
+  pickerMenu.replaceChildren(...items.map((it) => {
+    const b = el('button', 'picker-item');
+    b.type = 'button';
+    b.dataset.id = it.id;
+    b.style.setProperty('--c', `var(--${it.color})`);
+    if (it.id === currentCat) b.setAttribute('aria-current', 'true');
+    b.append(el('span', 'picker-dot'), el('span', '', it.name), el('span', 'picker-num', it.count));
+    return b;
+  }));
+}
+
+pickerMenu.addEventListener('click', (e) => {
+  const b = e.target.closest('.picker-item');
+  if (b) selectCat(b.dataset.id);
+});
 
 function selectCat(id) {
   currentCat = id;
-  const cat = CMDSHEET.categories.find(c => c.id === id);
+  const cat = CMDSHEET.categories.find((c) => c.id === id);
   const name = cat ? (cat.titleZh || cat.title) : '全部分类';
   pickerBtn.title = '分类：' + name;
   pickerBtn.setAttribute('aria-label', '选择分类，当前：' + name);
   pickerBtn.classList.toggle('filtered', !!cat);
-  pickerBtn.style.setProperty('--accent', cat ? 'var(--' + cat.color + ')' : 'var(--cyan)');
-  pickerMenu.querySelectorAll('.picker-item').forEach(function(b) {
-    b.classList.toggle('active', b.dataset.id === id);
-  });
-  setPickerOpen(false);
+  pickerBtn.style.setProperty('--accent', cat ? `var(--${cat.color})` : 'var(--cyan)');
+  for (const b of pickerMenu.children) {
+    if (b.dataset.id === id) b.setAttribute('aria-current', 'true');
+    else b.removeAttribute('aria-current');
+  }
+  pickerMenu.hidePopover();
   applyFilter();
   window.scrollTo({ top: 0 });
 }
 
-pickerBtn.addEventListener('click', function(e) {
-  e.stopPropagation();
-  setPickerOpen(!pickerMenu.classList.contains('show'));
-});
-document.addEventListener('click', function(e) {
-  if (!document.getElementById('catPicker').contains(e.target)) setPickerOpen(false);
-});
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') setPickerOpen(false);
-});
-
-// Filter (category + search)
+/* ---------- Filter (category + search) ---------- */
 function applyFilter() {
-  const q = document.getElementById('search').value.toLowerCase().trim();
+  const q = searchInput.value.toLowerCase().trim();
   let totalVisible = 0;
 
-  document.querySelectorAll('.category').forEach(cat => {
-    const inScope = currentCat === 'all' || cat.dataset.cat === currentCat;
-    const cards = cat.querySelectorAll('.cmd-card');
-    let visibleInCat = 0;
-    cards.forEach(card => {
-      const text = (card.querySelector('.cmd-name').textContent + ' ' +
-                    card.querySelector('.cmd-code').textContent + ' ' +
-                    (card.dataset.more || '')).toLowerCase();
-      const isMatch = text.includes(q);
-      card.style.display = isMatch ? 'flex' : 'none';
-      if (isMatch) visibleInCat++;
-    });
+  for (const { catEl, cat, countEl, cards } of index) {
+    const inScope = currentCat === 'all' || cat.id === currentCat;
 
-    let expand;
-    if (!inScope) expand = false;
-    else if (q.length > 0) expand = visibleInCat > 0;
-    else expand = currentCat !== 'all';
+    let visible = 0;
+    for (const c of cards) {
+      const match = c.text.includes(q);
+      c.el.hidden = !match;
+      if (match) visible++;
+    }
 
-    cat.classList.toggle('collapsed', !expand);
-    cat.querySelector('.cat-header').setAttribute('aria-expanded', expand ? 'true' : 'false');
-    cat.querySelector('.cat-count').textContent = q.length > 0
-      ? visibleInCat + ' / ' + cards.length
-      : cards.length;
-    cat.style.display = inScope && (visibleInCat > 0 || q.length === 0) ? 'block' : 'none';
-    if (inScope) totalVisible += visibleInCat;
-  });
+    const expand = !inScope ? false : q ? visible > 0 : currentCat !== 'all';
+    // While searching several categories may be open at once, so drop the exclusive group
+    if (q) catEl.removeAttribute('name');
+    catEl.open = expand;
+    if (!q) catEl.setAttribute('name', 'cmd-cat');
 
-  document.getElementById('noResults').classList.toggle('show', q.length > 0 && totalVisible === 0);
+    countEl.textContent = q ? `${visible} / ${cards.length}` : cards.length;
+    catEl.hidden = !(inScope && (visible > 0 || !q));
+    if (inScope) totalVisible += visible;
+  }
+
+  noResults.hidden = !(q && totalVisible === 0);
 }
 
-document.getElementById('search').addEventListener('input', applyFilter);
+searchInput.addEventListener('input', (e) => { if (!e.isComposing) applyFilter(); });
+searchInput.addEventListener('compositionend', applyFilter); // IME: filter on the committed text, not pinyin
 
-// Init
+// "/" focuses search
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || dialog.open) return;
+  if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  e.preventDefault();
+  searchInput.focus();
+});
+
+/* ---------- Init ---------- */
 render();
 buildPicker();
 </script>

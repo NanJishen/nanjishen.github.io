@@ -6344,6 +6344,11 @@ const NAV_DATA = [
             "desc": "简单的图像编辑"
           },
           {
+            "name": "Edityx",
+            "url": "https://edityx.com",
+            "desc": "实时编辑图片中的文本"
+          },
+          {
             "name": "Pixlr",
             "url": "https://pixlr.com",
             "desc": "在线的 PS 编辑器"

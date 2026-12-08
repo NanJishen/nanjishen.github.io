@@ -1,4 +1,4 @@
-/* 极限工具 · 字幕处理  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
+/* 极限工具 · 字幕处理  —  依赖外壳提供的公共函数：esc toast pane pad css */
 (window.TOOLS??={}).subtitle=(()=>{
 css('subtitle',String.raw`
 /* 字幕处理 */

@@ -1,4 +1,4 @@
-/* 极限工具 · JSON  —  依赖外壳提供的公共函数：$ esc toast copy kv pane enc64 dec64 pad uid fmtDate css lightDismiss */
+/* 极限工具 · JSON  —  依赖外壳提供的公共函数：$ pane */
 (window.TOOLS??={}).json=(()=>{
 /* ---------- JSON ---------- */
 function json(r){

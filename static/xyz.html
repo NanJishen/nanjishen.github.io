@@ -93,15 +93,15 @@ button{font-family:inherit;cursor:pointer}
 .search__prompt{
   display:flex;align-items:center;justify-content:center;
   min-width:28px;height:28px;padding:0 4px;
-  font-family:var(--mono);color:var(--accent);font-size:15px;
+  color:var(--accent);
   background:none;border:none;border-radius:8px;
   cursor:pointer;line-height:1;
-  transition:color .15s, background .15s, transform .2s;
+  transition:color .15s, background .15s;
 }
 .search__prompt:hover{color:var(--accent-2)}
-.search__prompt.is-open{
-  transform:rotate(90deg);
-}
+/* 箭头用 SVG（和右边放大镜同一套盒子，几何居中）；旋转只加在 SVG 上，按钮本身（菜单的锚点）纹丝不动，菜单不会跟着抖 */
+.search__prompt svg{width:16px;height:16px;transition:transform .2s}
+.search__prompt.is-open svg{transform:rotate(90deg)}
 #engine-btn{anchor-name:--engine-btn}
 .search__menu{
   position:fixed;position-anchor:--engine-btn;
@@ -344,9 +344,8 @@ body.navres-open .board{opacity:0;pointer-events:none}
 }
 .dock-item svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .dock-item:hover>a,.dock-item:hover>button{background:var(--surface-hover);color:var(--accent-2)}
-/* dock flyouts are moved to <body> by JS and positioned with getBoundingClientRect,
-   so the bar itself is free to use overflow-x:auto for horizontal scrolling
-   without clipping its own popovers */
+/* dock 弹出菜单是 popover（顶层显示）+ CSS 锚点定位，不在 dock 条的盒子里，
+   所以 dock 条自己可以放心用 overflow-x:auto 横向滚动，不会裁掉弹出菜单 */
 .dock-flyout{
   position:fixed;inset:auto;margin:0;padding:0;border:0;background:none;color:inherit;overflow:visible;
   left:0;right:0;bottom:calc(anchor(top) + 10px);width:max-content;   /* 菜单贴着图标上沿、始终向上弹出；内容变高时往上长 */
@@ -911,6 +910,31 @@ button.net-ico{border:0;background:none;cursor:pointer;font:inherit}   /* 「重
 .st-text:focus{outline:none;border-color:var(--border-strong)}
 .st-sync{flex:1;min-width:0;font-family:var(--mono);font-size:11.5px;color:var(--text-dim)}
 .st-sync.bad{color:#ff6b6b}
+.st-hint{margin:4px 0 0;font-size:11.5px;line-height:1.6;color:var(--text-dim)}
+/* 翻译选项卡：左边服务名称，右边开关 */
+.tr-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;font-size:13px;color:var(--text-bright);border-bottom:1px dashed var(--border)}
+.tr-name{display:flex;flex-direction:column;gap:2px}
+.tr-name small{font-size:11px;color:var(--text-dim)}
+.tr-fields{padding:2px 0 12px;border-bottom:1px dashed var(--border);transition:opacity .15s}
+.tr-fields .st-row{margin-top:8px}
+.tr-item:not(:has(.tr-switch:checked)) .tr-fields{opacity:.55}
+.tr-item:has(.tr-fields) .tr-row{border-bottom:0;padding-bottom:6px}
+.tr-list > .tr-item:last-child > :last-child{border-bottom:0}
+.tr-modes{margin-top:4px}
+.tr-modes select.st-text{color-scheme:dark}
+.tr-switch{
+  appearance:none;flex:none;position:relative;width:34px;height:20px;margin:0;border-radius:999px;cursor:pointer;
+  border:1px solid var(--border-strong);background:rgba(255,255,255,.06);
+  transition:background .15s,border-color .15s;
+}
+.tr-switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:var(--text-dim);transition:transform .15s,background .15s;
+}
+.tr-switch:checked{background:var(--accent-glow);border-color:var(--accent)}
+.tr-switch:checked::after{transform:translateX(14px);background:var(--accent)}
+.tr-switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tr-switch:disabled{opacity:.4;cursor:not-allowed}
 .st-val{flex:none;width:3.4em;text-align:right;font-family:var(--mono);font-size:12px;color:var(--text-dim)}
 .st-wps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:2px}
 .st-wp{position:relative;aspect-ratio:16 / 10;min-width:0}
@@ -1071,6 +1095,7 @@ button.net-ico{border:0;background:none;cursor:pointer;font:inherit}   /* 「重
 .th-del:hover{opacity:1;color:var(--accent)}
 .th-empty{list-style:none;font-size:13px;color:var(--text-dim);padding:14px 0;text-align:center}
 .ek-panel{max-width:372px;max-height:86dvh}
+.ek-panel:focus{outline:none}   /* 打开时焦点落在弹窗本身，不落在第一个引擎上（否则第一项会出现焦点框） */
 .ek-head{
   display:flex;align-items:center;justify-content:flex-start;gap:8px;
   padding:20px 18px 12px;border-bottom:1px dashed var(--border);
@@ -1208,9 +1233,9 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
 
 <header class="topbar">
   <div class="topbar__inner">
-    <form class="search" onsubmit="event.preventDefault();searchGo();return false;">
+    <form class="search">
       <div class="search__engine">
-        <button type="button" class="search__prompt" id="engine-btn" aria-label="选择搜索引擎" popovertarget="engine-menu">❯</button>
+        <button type="button" class="search__prompt" id="engine-btn" aria-label="选择搜索引擎" popovertarget="engine-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         <div class="search__menu" id="engine-menu" role="listbox" popover></div>
       </div>
       <input type="text" id="Searchbox" autofocus enterkeyhint="search" inputmode="search">
@@ -1227,7 +1252,10 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
     <h2 class="module__title" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9"/></svg></h2>
   </header>
   <div class="links">
-<a class="chip" href="https://ttti.cc">Home</a>
+<span class="chip-group"><a class="chip" href="https://ttti.cc">Home</a><span class="flyout"><span class="flyout-inner">
+<a href="./nav/index.html">Nav</a>
+<a href="./app/index.html">App</a>
+<a href="./cmd/index.html">Sheet</a></span></span></span>
 <a class="chip" href="./tools/kanban.html">Kanban</a>
 <a class="chip" href="./prompt/index.html">Prompt</a>
 <span class="chip-group"><a class="chip" href="https://frss.aaxyz.de:55">FreshRSS</a><span class="flyout"><span class="flyout-inner">
@@ -1362,7 +1390,7 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
     <div class="files" id="fileStrip" aria-label="附件"></div>
     <div class="clip">
       <button type="button" id="cutBtn">剪切</button>
-      <button type="button" id="translateBtn" title="翻译（文字框内 Alt+T）">翻译</button>
+      <button type="button" id="translateBtn" title="翻译（文字框内 Alt+P）">翻译</button>
       <button type="button" id="calcOpenBtn">计算</button>
       <button type="button" id="thoughtChip" title="文字框有内容：加入想法（Ctrl+Enter）；为空：打开想法">想法</button>
       <a href="tools/snote.html">便笺</a>
@@ -1553,6 +1581,7 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
     <div class="st-tabs" role="tablist" id="stTabs">
       <button type="button" class="st-tab" role="tab" id="stTab-theme" data-pane="theme" aria-controls="stPane-theme" aria-selected="true">主题</button>
       <button type="button" class="st-tab" role="tab" id="stTab-sync" data-pane="sync" aria-controls="stPane-sync" aria-selected="false" tabindex="-1">同步</button>
+      <button type="button" class="st-tab" role="tab" id="stTab-translate" data-pane="translate" aria-controls="stPane-translate" aria-selected="false" tabindex="-1">翻译</button>
       <button type="button" class="st-tab" role="tab" id="stTab-keys" data-pane="keys" aria-controls="stPane-keys" aria-selected="false" tabindex="-1">快捷键</button>
     </div>
     <div class="st-body">
@@ -1599,6 +1628,9 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
         <div class="st-row"><span class="st-sync" id="kumaStatus">未配置</span><button type="button" class="fav-btn" id="kumaTest">测试连接</button></div>
       </section>
       </div>
+      <div class="st-pane" role="tabpanel" id="stPane-translate" aria-labelledby="stTab-translate">
+      <section class="st-sec" id="trRoot"></section>
+      </div>
       <div class="st-pane" role="tabpanel" id="stPane-keys" aria-labelledby="stTab-keys">
       <section class="st-sec">
         <div class="th-heading">全局</div>
@@ -1630,7 +1662,7 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
         <div class="st-keys-row"><span><kbd>拖入文件</kbd></span><span>拖进文字框：上传到 WebDAV，附在当前标签页下</span></div>
         <div class="st-keys-row"><span><kbd>滚轮</kbd></span><span>标签太多时，在标签条上横向滚动</span></div>
         <div class="st-keys-row"><span><kbd>Ctrl/⌘</kbd><kbd>Enter</kbd></span><span>文字框内：把文字加入想法并清空文字框</span></div>
-        <div class="st-keys-row"><span><kbd>Alt</kbd><kbd>T</kbd></span><span>文字框内：翻译（中文 ⇄ 英文）</span></div>
+        <div class="st-keys-row"><span><kbd>Alt</kbd><kbd>P</kbd></span><span>文字框内：翻译（中文 ⇄ 英文；服务在「设置 → 翻译」里选）</span></div>
         <div class="st-keys-row"><span><kbd>Enter</kbd></span><span>想法面底部输入框：添加想法</span></div>
         <div class="st-keys-row"><span><kbd>Enter</kbd></span><span>编辑想法条目：保存（Shift + Enter 换行）</span></div>
         <div class="st-keys-row"><span><kbd>Esc</kbd></span><span>编辑想法条目：放弃修改</span></div>
@@ -1653,7 +1685,7 @@ html.glass{--popup-blur:blur(var(--glass-blur,14px)) saturate(140%)}
     </div>
 </dialog>
 <div class="th-toast" id="thoughtToast" role="status" aria-live="polite" popover="manual"></div>
-<dialog class="th-panel ek-panel" id="enginePicker" aria-label="选择搜索引擎" closedby="any">
+<dialog class="th-panel ek-panel" id="enginePicker" aria-label="选择搜索引擎" closedby="any" tabindex="-1">
     <header class="ek-head">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <span class="ek-hint" id="enginePickerHint"></span>
@@ -2145,6 +2177,7 @@ const searchGo = () => {
   if (Object.hasOwn(RUNCMD_ACTIONS, input)) return RUNCMD_ACTIONS[input]();
   return dispatch(engineById(currentEngine), input, SO_PAGE);
 };
+document.querySelector('form.search').addEventListener('submit', (e) => { e.preventDefault(); searchGo(); });
 document.querySelector('.search__submit')?.addEventListener('click', e => {
   if (NavSearch.openIndex()) { e.preventDefault(); return; }   // 「n / a / c 关键字」：点图标直接打开对应的 index.html（回车仍是打开高亮条目）
   if (!getInput()) { e.preventDefault(); location.href = SO_PAGE; }
@@ -2387,14 +2420,14 @@ setupDockFlyouts();
   // 请求 10 秒没回应就放弃（接口服务器在欧美，网络不通时请求会一直挂着，不设超时就永远停在「加载中」）
   async function fetchWeather(){
     const res = await fetch('https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({
-        latitude: CITY.lat,
-        longitude: CITY.lon,
-        current: 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day',
-        daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
-        wind_speed_unit: 'ms',
-        timezone: 'Asia/Shanghai',
-        forecast_days: 6
-      }), { signal: AbortSignal.timeout(TIMEOUT) });
+      latitude: CITY.lat,
+      longitude: CITY.lon,
+      current: 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day',
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+      wind_speed_unit: 'ms',
+      timezone: 'Asia/Shanghai',
+      forecast_days: 6
+    }), { signal: AbortSignal.timeout(TIMEOUT) });
     if(!res.ok) throw new Error('HTTP ' + res.status);
     return res.json();
   }
@@ -4415,47 +4448,234 @@ document.getElementById('goBottom').addEventListener('click', (e) => {
   scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
 });
 
-// 中译英 / 英译中：自建 LibreTranslate 实例
-const LIBRETRANSLATE_URL = 'https://ltrans.aaxyz.de:55/translate';
+// 翻译：中文 → 英文，其他 → 中文。四个服务各带开关（设置 → 翻译），顺序固定：必应 → 谷歌 → 内置 → MTranServer。
+// 「依次尝试」按这个顺序、失败换下一个；「同时请求」并发发出、取最先返回的，其余立即取消。
+const Translate = (() => {
+  const KEY = 'xyz.translate.v1';
+  const TIMEOUT = 15000;
+  const ORDER = ['bing', 'google', 'chrome', 'mtran'];
+  const DEFAULTS = () => ({
+    mode: 'fallback',
+    providers: {
+      bing:   { on: false },
+      google: { on: false },
+      chrome: { on: false },
+      mtran:  { on: true, url: 'https://mtrans.aaxyz.de:55/translate', token: '' },
+    },
+  });
+  const load = () => {
+    const d = DEFAULTS();
+    try{
+      const j = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(j){
+        if(j.mode === 'fallback' || j.mode === 'race') d.mode = j.mode;
+        for(const id in d.providers){
+          const sv = j.providers?.[id];
+          if(sv) for(const k in d.providers[id]) if(k in sv) d.providers[id][k] = sv[k];   // 只取认识的字段，旧版本留下的多余字段丢掉
+        }
+      }
+    }catch(e){}
+    return d;
+  };
+  const save = (cfg) => { try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(e){} };
+
+  // 各服务的语言代码（zh = 中文，en = 英文）
+  const LANG = {
+    bing:   { zh: 'zh-Hans', en: 'en' },
+    google: { zh: 'zh-CN',   en: 'en' },
+    chrome: { zh: 'zh',      en: 'en' },
+    mtran:  { zh: 'zh',      en: 'en' },
+  };
+  const chromeTranslators = new Map();
+
+  const PROVIDERS = {
+    // 必应：Edge 内置翻译的免令牌接口，不需要任何密钥。
+    // （旧的 edge.microsoft.com/translate/auth 取令牌 + api-edge 两步走已在 2026-07 下线，会返回 404。）
+    // 请求体是纯字符串数组，响应形状和 Translator v3 相同；只认纯文本。
+    bing: {
+      name: '必应',
+      ready: () => true,
+      async run(text, from, to, c, signal){
+        const res = await fetch(`https://edge.microsoft.com/translate/translatetext?from=${from}&to=${to}&isEnterpriseClient=false`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([text]), signal,
+        });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        const out = (await res.json())?.[0]?.translations?.[0]?.text;
+        if(typeof out !== 'string') throw new Error('响应格式不对');
+        return out;
+      },
+    },
+    // 谷歌：网页免费接口（translate.googleapis.com，client=gtx），不需要密钥
+    google: {
+      name: '谷歌',
+      ready: () => true,
+      async run(text, from, to, c, signal){
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t`;
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'q=' + encodeURIComponent(text), signal });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        const d = await res.json();
+        if(!Array.isArray(d?.[0])) throw new Error('响应格式不对');
+        return d[0].map(seg => seg?.[0] ?? '').join('');
+      },
+    },
+    // Chrome 内置 Translator API：本机离线翻译，首次使用会下载语言模型（需要 Chrome 138+ 与 https）
+    chrome: {
+      name: '内置翻译',
+      ready: () => 'Translator' in self,
+      async run(text, from, to, c, signal){
+        const pair = { sourceLanguage: from, targetLanguage: to };
+        if(await Translator.availability(pair) === 'unavailable') throw new Error('这个语言对不可用');
+        const k = from + '>' + to;
+        let t = chromeTranslators.get(k);
+        if(!t){
+          t = await Translator.create({
+            ...pair, signal,
+            monitor(m){ m.addEventListener('downloadprogress', e => showToast(`正在下载翻译模型 ${Math.round(e.loaded * 100)}%`, 1500)); },
+          });
+          chromeTranslators.set(k, t);
+        }
+        return t.translate(text, { signal });
+      },
+    },
+    // MTranServer：POST {from, to, text, html} → {result}；令牌（可选）原样放进 Authorization 请求头
+    mtran: {
+      name: 'MTranServer',
+      ready: c => !!c.url.trim(),
+      async run(text, from, to, c, signal){
+        const headers = { 'Content-Type': 'application/json' };
+        if(c.token.trim()) headers.Authorization = c.token.trim();
+        const res = await fetch(c.url.trim(), { method: 'POST', headers, body: JSON.stringify({ from, to, text, html: false }), signal });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        const d = await res.json();
+        if(typeof d?.result !== 'string') throw new Error('响应里没有 result');
+        return d.result;
+      },
+    },
+  };
+
+  const explain = (e) => e?.name === 'TimeoutError' ? '超时'
+    : e?.name === 'AbortError' ? '已取消'
+    : e instanceof TypeError ? '网络错误，或被浏览器的跨域（CORS）拦截'
+    : (e?.message || String(e));
+
+  // 翻译一次：返回 { name, text, ms }；失败抛出的错误带 .none（没有可用服务）或 .errors（各服务的失败原因）
+  async function run(text){
+    const cfg = load();
+    const dir = /\p{Script=Han}/u.test(text) ? { from: 'zh', to: 'en' } : { from: 'en', to: 'zh' };
+    const ids = ORDER.filter(id => cfg.providers[id].on && PROVIDERS[id].ready(cfg.providers[id]));
+    if(!ids.length) throw Object.assign(new Error('没有可用的翻译服务'), { none: true });
+
+    const attempt = async (id, outer) => {
+      const t0 = performance.now();
+      const signal = AbortSignal.any([outer, AbortSignal.timeout(TIMEOUT)]);
+      // 有的接口（如 Chrome 内置的 Translator.availability）不能被 signal 取消：用竞速保证超时 / 取消一定生效
+      const aborted = new Promise((_, rej) => signal.aborted ? rej(signal.reason) : signal.addEventListener('abort', () => rej(signal.reason), { once: true }));
+      const out = String(await Promise.race([PROVIDERS[id].run(text, LANG[id][dir.from], LANG[id][dir.to], cfg.providers[id], signal), aborted]) ?? '').trim();
+      if(!out) throw new Error('返回了空结果');
+      return { id, name: PROVIDERS[id].name, text: out, ms: Math.round(performance.now() - t0) };
+    };
+    const errors = [];
+    const fail = (id, e) => errors.push(`${PROVIDERS[id].name}：${explain(e)}`);
+
+    if(cfg.mode === 'race' && ids.length > 1){
+      const ctrl = new AbortController();
+      try{
+        return await Promise.any(ids.map(id => attempt(id, ctrl.signal).catch(e => { if(!ctrl.signal.aborted) fail(id, e); throw e; })));
+      }catch(e){
+        throw Object.assign(new Error('全部失败'), { errors });
+      }finally{ ctrl.abort(); }                          // 取消还没返回的其余请求
+    }
+    for(const id of ids){
+      try{ return await attempt(id, new AbortController().signal); }
+      catch(e){ fail(id, e); }
+    }
+    throw Object.assign(new Error('全部失败'), { errors });
+  }
+
+  // 文字框为空时点「翻译」按钮：打开 MTranServer 的网页
+  const webUrl = () => { try{ return new URL(load().providers.mtran.url).origin; }catch(e){ return 'https://mtrans.aaxyz.de:55'; } };
+
+  // ---------------- 设置 → 翻译：左边服务名称，右边开关 ----------------
+  const NAMES = { bing: '必应', google: '谷歌', chrome: '内置翻译', mtran: 'MTranServer' };
+  const h = (tag, props = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for(const [k, v] of Object.entries(props)){
+      if(k === 'class') e.className = v;
+      else if(k in e) e[k] = v;
+      else e.setAttribute(k, v);
+    }
+    e.append(...kids);
+    return e;
+  };
+
+  function renderUI(){
+    const root = document.getElementById('trRoot');
+    if(!root) return;
+    const cfg = load();
+
+    const mode = h('select', { class: 'st-text', id: 'trMode' });
+    mode.append(h('option', { value: 'fallback', textContent: '依次尝试：从上到下，失败再换下一个' }), h('option', { value: 'race', textContent: '同时请求：并发发出，用最先返回的' }));
+    mode.value = cfg.mode;
+    mode.addEventListener('change', () => { cfg.mode = mode.value; save(cfg); });
+
+    const list = h('div', { class: 'tr-list' });
+    for(const id of ORDER){
+      const c = cfg.providers[id];
+      const unsupported = id === 'chrome' && !('Translator' in self);
+      const sw = h('input', { type: 'checkbox', class: 'tr-switch', role: 'switch', checked: !!c.on && !unsupported, disabled: unsupported, 'aria-label': '启用' + NAMES[id] });
+      sw.addEventListener('change', () => { c.on = sw.checked; save(cfg); });
+      const name = h('span', { class: 'tr-name' }, NAMES[id]);
+      if(unsupported) name.append(h('small', { textContent: '当前浏览器不支持（需要 Chrome 138+）' }));
+      const item = h('div', { class: 'tr-item' }, h('div', { class: 'tr-row' }, name, sw));
+      if(id === 'mtran'){                                  // 只有 MTranServer 需要填地址 / 令牌
+        const field = (k, label, type, ph) => {
+          const input = h('input', { type, class: 'st-text', id: 'tr-mtran-' + k, placeholder: ph, value: c[k] ?? '', autocomplete: type === 'password' ? 'new-password' : 'off', spellcheck: false });
+          input.addEventListener('input', () => { c[k] = input.value; save(cfg); });
+          return h('div', { class: 'st-row' }, h('label', { htmlFor: input.id, textContent: label }), input);
+        };
+        item.append(h('div', { class: 'tr-fields' },
+          field('url', '地址', 'text', 'https://mtrans.example.com/translate'),
+          field('token', '令牌', 'password', '可选；原样放进 Authorization 请求头')));
+      }
+      list.append(item);
+    }
+    root.replaceChildren(
+      h('div', { class: 'th-heading', textContent: '翻译服务' }),
+      h('p', { class: 'st-hint', textContent: '文字框里按 Alt + P（或点「翻译」）时使用：中文译成英文，其他译成中文。必应、谷歌用的是免费接口，不需要密钥。' }),
+      h('div', { class: 'st-row tr-modes' }, h('label', { htmlFor: 'trMode', textContent: '多个开启' }), mode),
+      list,
+    );
+  }
+
+  renderUI();
+  return { run, webUrl };
+})();
+
+let translating = false;
 async function translateText(fromKey = false){
   const box = document.getElementById('bar');
-  const btn = document.getElementById('translateBtn');
-  if (btn.disabled) return;                                           // 正在翻译：忽略重复触发（连按快捷键）
+  if (translating) return;                                            // 正在翻译：忽略重复触发（连按快捷键）
   const text = box.value.trim();
   if (!text) {
     if (fromKey) showToast('文字框是空的');                            // 快捷键不跳转页面，只提示
-    else location.href = 'https://mtrans.aaxyz.de:55';
+    else location.href = Translate.webUrl();
     return;
   }
 
-  const isChinese = /[\u4e00-\u9fa5]/.test(text);
-  const source = isChinese ? 'zh' : 'en';
-  const target = isChinese ? 'en' : 'zh';
-
-  const originalLabel = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = '翻译中…';
-
+  translating = true;
   try {
-    const res = await fetch(LIBRETRANSLATE_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ q: text, source, target, format: 'text' })
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    if (data && data.translatedText) {
-      box.value = data.translatedText;
-      box.dispatchEvent(new Event('input', { bubbles: true }));   // 触发当前页的保存与高度调整
-    } else {
-      throw new Error('响应中没有 translatedText');
-    }
+    const r = await Translate.run(text);
+    box.value = r.text;
+    box.dispatchEvent(new Event('input', { bubbles: true }));         // 触发当前页的保存与高度调整
   } catch (err) {
-    console.error('翻译失败:', err);
-    showToast('翻译失败，请检查 LibreTranslate 服务是否可访问', 2600);
+    if (err.none) showToast('没有可用的翻译服务：到「设置 → 翻译」里开启', 3000);
+    else {
+      console.error('翻译失败:', err.errors ?? err);
+      const more = err.errors?.length > 1 ? `（共 ${err.errors.length} 个服务失败）` : '';
+      showToast('翻译失败：' + (err.errors?.[0] ?? err.message) + more, 3600);
+    }
   } finally {
-    btn.disabled = false;
-    btn.textContent = originalLabel;
+    translating = false;
   }
 }
 
@@ -4935,7 +5155,7 @@ const SkyBg = (() => {
     $('stBlur').value = S.blur; $('stBlurVal').textContent = S.blur ? S.blur + 'px' : '关闭';
   }
 
-  // 选项卡：主题 / 同步 / 快捷键（点击或 ←/→ 切换）
+  // 选项卡：主题 / 同步 / 翻译 / 快捷键（点击或 ←/→ 切换）
   const tabsEl = $('stTabs');
   function showTab(name){
     tabsEl.querySelectorAll('.st-tab').forEach(t => {
@@ -5363,14 +5583,14 @@ const SkyBg = (() => {
       v ? add(v) : open();   // 文字输入框有内容 → 加入想法；为空 → 切换到想法面
     });
     $t('thoughtTitle').addEventListener('click', close);
-    // 文字框里的快捷键：Ctrl/⌘ + Enter 加入想法，Alt + T 翻译（用 code 判断，Mac 上 Option+T 会打出 † 也一样有效）
+    // 文字框里的快捷键：Ctrl/⌘ + Enter 加入想法，Alt + P 翻译（用 code 判断，Mac 上 Option+P 会打出 π 也一样有效）
     $t('bar').addEventListener('keydown', e => {
       if (e.isComposing) return;
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key === 'Enter') {
         e.preventDefault();
         const v = ($t('bar').value || '').trim();
         v ? add(v) : showToast('文字框是空的');
-      } else if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyT') {
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyP') {
         e.preventDefault();
         translateText(true);
       }
@@ -5689,6 +5909,7 @@ const SkyBg = (() => {
     hint.textContent = q || '无内容跳转指定搜索引擎';
     hint.style.color = q ? '' : 'var(--text-dim)';
     overlay.showModal();
+    overlay.focus({ preventScroll: true });   // 焦点放在弹窗本身：showModal() 默认会落到第一个引擎（百度）上，出现焦点框
   }
   function close(){ overlay.close(); }
   function pick(id){
